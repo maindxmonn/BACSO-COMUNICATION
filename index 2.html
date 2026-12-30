@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="en-GB">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="BACSO Radio">
+<title>BACSO Radio</title>
+<style>
+*{box-sizing:border-box;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+body{margin:0;background:#0d0e10;color:#eee;font-family:-apple-system,sans-serif;padding:calc(10px + env(safe-area-inset-top)) 12px calc(12px + env(safe-area-inset-bottom))}
+main{max-width:360px;margin:auto;background:#22252a;border:2px solid #3b4048;border-radius:28px;padding:14px}
+#lcd{background:#9fc48a;color:#102010;border-radius:12px;padding:10px 12px;font-family:ui-monospace,Menlo,monospace}
+#lcd.tx{background:#ffb15c}#lcd.rx{background:#7fe0a0}#lcd.off{background:#4b5548}
+.line{display:flex;justify-content:space-between;font-size:13px;min-height:18px}
+#freq{font-size:42px;font-weight:700;text-align:center}
+button{font:inherit;font-size:17px;border:0;border-radius:10px;background:#3b4048;color:#fff;padding:10px 0;touch-action:manipulation}
+.grid{display:grid;gap:7px;margin-top:8px}
+.c3{grid-template-columns:repeat(3,1fr)}.c4{grid-template-columns:repeat(4,1fr)}
+#ptt{width:100%;margin-top:10px;padding:26px 0;font-size:22px;font-weight:700;background:#d9481f;touch-action:none}
+#ptt.on{background:#2fb866}
+button:disabled{opacity:.4}
+</style>
+</head>
+<body>
+<main>
+<div id="lcd" class="off">
+  <div class="line"><span id="mode">OFF</span><span id="signal"></span></div>
+  <div id="freq">446.006</div>
+  <div class="line"><span id="status" role="status">Press POWER</span><span id="toneText">TONE OFF</span></div>
+</div>
+<div class="grid c4">
+  <button id="power">POWER</button><button id="down" aria-label="Frequency down">▼</button><button id="up" aria-label="Frequency up">▲</button><button id="tone">TONE</button>
+</div>
+<div class="grid c4" id="mem"></div>
+<div class="grid c3" id="keys"></div>
+<div class="grid c3"><button id="call" disabled>CALL</button><button id="beep">BEEP ON</button><button id="mon">SPEAKER ON</button></div>
+<button id="ptt" disabled>PUSH TO TALK</button>
+</main>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const MAX=6;
+let freq='446.006',tone='',entry='',on=false,sending=false,beep=true,speaker=true;
+let peer,mic,ac,gen=0,retry,lock,isHost=false;
+const links=new Map(); // peer id -> {data,call,audio,tx}
+let mem=['446.006','446.018','446.031','446.043'];
+try{const s=JSON.parse(localStorage.getItem('radio'));if(s){freq=s.freq;tone=s.tone;mem=s.mem}}catch(e){}
+const save=()=>{try{localStorage.setItem('radio',JSON.stringify({freq,tone,mem}))}catch(e){}};
+
+function show(msg){
+  const rx=[...links.values()].some(l=>l.tx);
+  $('freq').textContent=entry?entry.padEnd(6,'-').replace(/^(.{3})/,'$1.'):freq;
+  $('toneText').textContent=tone?'TONE '+tone:'TONE OFF';
+  $('lcd').className=!on?'off':sending?'tx':rx?'rx':'';
+  $('mode').textContent=!on?'OFF':sending?'TRANSMIT':rx?'RECEIVE':'STANDBY';
+  const n=[...links.values()].filter(l=>l.data.open).length;
+  $('signal').textContent=on?(n?'▮'.repeat(n)+' '+n+' ON AIR':'NO ONE ELSE'):'';
+  if(msg!==undefined)$('status').textContent=msg;
+  $('ptt').disabled=$('call').disabled=!n;
+}
+
+function sound(f,len,when=0){
+  if(!ac||!speaker)return;
+  const o=ac.createOscillator(),g=ac.createGain(),t=ac.currentTime+when;
+  o.frequency.value=f;g.gain.value=.15;o.connect(g).connect(ac.destination);o.start(t);o.stop(t+len);
+}
+function hiss(){
+  if(!ac||!speaker)return;
+  const b=ac.createBuffer(1,ac.sampleRate*.18,ac.sampleRate),d=b.getChannelData(0);
+  for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*.12;
+  const s=ac.createBufferSource();s.buffer=b;s.connect(ac.destination);s.start();
+}
+const callTone=()=>[880,1175,880,1175].forEach((f,i)=>sound(f,.14,i*.17));
+const broadcast=m=>links.forEach(l=>{if(l.data.open)l.data.send(m)});
+
+function drop(id){
+  const l=links.get(id);if(!l)return;
+  links.delete(id);
+  if(l.call)l.call.close();
+  if(l.audio)l.audio.remove();
+  l.data.close();
+}
+function addCall(l,c){
+  l.call=c;
+  c.on('stream',s=>{
+    if(!l.audio){l.audio=document.createElement('audio');l.audio.autoplay=true;l.audio.setAttribute('playsinline','');document.body.append(l.audio)}
+    l.audio.srcObject=s;l.audio.muted=!speaker;l.audio.play().catch(()=>{});
+  });
+}
+function addData(d,g,hostId,dialled){
+  const l={data:d,tx:false};
+  d.on('open',()=>{
+    if(g!==gen)return d.close();
+    if(isHost){
+      if(links.size>MAX-1){d.send({t:'full'});setTimeout(()=>drop(d.peer),500);return}
+      d.send({t:'members',ids:[...links.keys()].filter(i=>i!==d.peer)});
+    }
+    if(dialled)addCall(l,peer.call(d.peer,mic));
+    if(sending)d.send({t:'tx',on:true});
+    show('Connected');
+  });
+  d.on('data',m=>{
+    if(g!==gen)return;
+    if(m.t==='members'&&d.peer===hostId)m.ids.forEach(id=>dial(id,g,hostId));
+    if(m.t==='full')retune(false,'Frequency full');
+    if(m.t==='tx'){if(l.tx&&!m.on)hiss();l.tx=m.on;if(m.on&&sending)setTx(false);show()}
+    if(m.t==='call'){callTone();show('Incoming call')}
+  });
+  d.on('close',()=>{
+    if(g!==gen||links.get(d.peer)!==l)return;
+    drop(d.peer);show();
+    if(!isHost&&d.peer===hostId)again('Reconnecting…');
+  });
+  links.set(d.peer,l);
+}
+function dial(id,g,hostId){
+  if(id===peer.id||links.has(id))return;
+  addData(peer.connect(id,{reliable:true}),g,hostId,true);
+}
+
+function leave(){
+  setTx(false);gen++;clearTimeout(retry);
+  [...links.keys()].forEach(drop);
+  if(peer)peer.destroy();
+  peer=null;
+}
+function again(msg){
+  leave();show(msg);
+  retry=setTimeout(tune,800+Math.random()*2000);
+}
+function tune(){
+  leave();
+  if(!on)return;
+  const g=gen,hostId='bacsoradio-'+freq.replace('.','')+'-'+(tone||'0');
+  show('Tuning…');
+  isHost=true;
+  peer=new Peer(hostId);
+  const listen=()=>{
+    peer.on('connection',d=>{if(g===gen)addData(d,g,hostId,false)});
+    peer.on('call',c=>{const l=links.get(c.peer);if(g!==gen||!l)return c.close();c.answer(mic);addCall(l,c)});
+    peer.on('disconnected',()=>{if(g===gen&&!peer.destroyed)peer.reconnect()});
+  };
+  peer.on('open',()=>{if(g===gen&&isHost)show('Listening')});
+  listen();
+  peer.on('error',e=>{
+    if(g!==gen)return;
+    if(e.type==='unavailable-id'&&isHost){
+      peer.destroy();isHost=false;
+      peer=new Peer();listen();
+      peer.on('open',()=>{if(g===gen)dial(hostId,g,hostId)});
+      peer.on('error',()=>{if(g===gen)again('Searching…')});
+    }else if(isHost)again('No signal. Retrying…');
+  });
+}
+function retune(go=true,msg){
+  entry='';save();
+  if(!go){leave();on=false;return show(msg)}
+  if(on){leave();show('Tuning…');retry=setTimeout(tune,600)}else show();
+}
+
+function setTx(state){
+  if(state===sending)return;
+  if(state){
+    if(!mic||$('ptt').disabled)return;
+    if([...links.values()].some(l=>l.tx)){sound(220,.25);return show('Channel busy')}
+  }
+  sending=state;
+  if(mic)mic.getAudioTracks()[0].enabled=state;
+  $('ptt').classList.toggle('on',state);
+  broadcast({t:'tx',on:state});
+  if(!state&&beep)sound(1400,.1);
+  show(state?'Talking':'Connected');
+}
+
+$('power').onclick=async()=>{
+  if(on){on=false;leave();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(lock)lock.release().catch(()=>{});return show('Press POWER')}
+  if(!window.Peer)return show('Load failed. Reload.');
+  $('power').disabled=true;
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  try{mic=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+  catch(e){$('power').disabled=false;return show('Allow microphone')}
+  mic.getAudioTracks()[0].enabled=false;
+  on=true;$('power').disabled=false;sound(660,.1);sound(990,.1,.12);
+  try{lock=await navigator.wakeLock.request('screen')}catch(e){}
+  tune();
+};
+function step(n){
+  // move along the 12.5 kHz grid
+  const k=Math.round((Number(freq)-446.00625)/.0125)+n;
+  const f=Math.min(469.999,Math.max(400,446.00625+k*.0125));
+  freq=(Math.floor(f*1000+1e-6)/1000).toFixed(3);
+  sound(1000,.03);retune();
+}
+$('up').onclick=()=>step(1);
+$('down').onclick=()=>step(-1);
+$('tone').onclick=()=>{
+  const v=prompt('Privacy tone: up to 4 digits, blank for off',tone);
+  if(v===null)return;
+  tone=v.replace(/\D/g,'').slice(0,4);retune();
+};
+['1','2','3','4','5','6','7','8','9','CLR','0','ENT'].forEach(k=>{
+  const b=document.createElement('button');b.textContent=k;$('keys').append(b);
+  b.onclick=()=>{
+    sound(700+(+k||0)*60,.05);
+    if(k==='CLR')entry='';
+    else if(k==='ENT'){
+      const f=Number(entry.padEnd(6,'0'))/1000;
+      if(entry.length<3||f<400||f>=470)return show('Use 400 to 469');
+      freq=f.toFixed(3);return retune();
+    }else if(entry.length<6)entry+=k;
+    show();
+  };
+});
+mem.forEach((_,i)=>{
+  const b=document.createElement('button');b.textContent='M'+(i+1);$('mem').append(b);
+  let t,held;
+  b.onpointerdown=()=>{held=false;t=setTimeout(()=>{held=true;mem[i]=freq;save();sound(1200,.15);show('Saved to M'+(i+1))},700)};
+  b.onpointerup=()=>{clearTimeout(t);if(!held){freq=mem[i];retune()}};
+  b.onpointerleave=b.onpointercancel=()=>clearTimeout(t);
+});
+$('call').onclick=()=>{broadcast({t:'call'});callTone();show('Calling…')};
+$('beep').onclick=()=>{beep=!beep;$('beep').textContent=beep?'BEEP ON':'BEEP OFF'};
+$('mon').onclick=()=>{speaker=!speaker;links.forEach(l=>{if(l.audio)l.audio.muted=!speaker});$('mon').textContent=speaker?'SPEAKER ON':'SPEAKER OFF'};
+$('ptt').onpointerdown=e=>{$('ptt').setPointerCapture(e.pointerId);setTx(true)};
+$('ptt').onpointerup=$('ptt').onpointercancel=$('ptt').onlostpointercapture=()=>setTx(false);
+document.oncontextmenu=e=>e.preventDefault();
+document.addEventListener('visibilitychange',async()=>{
+  if(document.hidden)return setTx(false);
+  if(on){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
+});
+show();
+</script>
+</body>
+</html>
