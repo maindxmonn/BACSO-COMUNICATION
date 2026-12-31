@@ -59,11 +59,15 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
  .win{width:400px;height:min(720px,calc(100vh - 90px));border:1px solid #4a5544;border-radius:14px;overflow:hidden;box-shadow:0 10px 40px #000a;resize:both;padding-top:0}
  .win header{cursor:move}
 }
+#mapbox{height:340px;border-radius:10px;margin-bottom:8px;background:#0d0e10;flex:none;color:#888}
+#gmtools>*{display:block;width:100%;margin-bottom:8px}
+#order{position:fixed;left:12px;right:12px;top:60px;z-index:9000;max-width:420px;margin:auto;background:#d9481f;border-radius:14px;padding:14px;overflow-wrap:anywhere}
+#order button{width:100%}
 </style>
 </head>
 <body>
 <div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
-<nav id="desk"><button type="button" data-app="radio"><i>📻</i>Radio</button><button type="button" data-app="messages"><i>💬</i>Messages</button><button type="button" data-app="reports"><i>📝</i>Reports</button><button type="button" data-app="books"><i>📘</i>Handbooks</button><button type="button" data-app="templates"><i>📋</i>Templates</button><button type="button" data-app="spaces"><i>🗂️</i>Workspaces</button><button type="button" data-app="settings"><i>⚙️</i>Settings</button><button type="button" data-app="log"><i>🆕</i>Changelog</button></nav>
+<nav id="desk"><button type="button" data-app="radio"><i>📻</i>Radio</button><button type="button" data-app="messages"><i>💬</i>Messages</button><button type="button" data-app="map"><i>🗺️</i>Map</button><button type="button" data-app="game"><i>🎯</i>Game</button><button type="button" data-app="reports"><i>📝</i>Reports</button><button type="button" data-app="books"><i>📘</i>Handbooks</button><button type="button" data-app="templates"><i>📋</i>Templates</button><button type="button" data-app="spaces"><i>🗂️</i>Workspaces</button><button type="button" data-app="settings"><i>⚙️</i>Settings</button><button type="button" data-app="log"><i>🆕</i>Changelog</button></nav>
 <div class="win" id="w-radio" hidden style="left:130px;top:50px"><header><b>📻 Radio</b><button type="button" class="close">CLOSE</button></header><div class="body"><main>
 <div id="lcd" class="off">
   <div class="line"><span id="mode">OFF</span><span id="signal"></span></div>
@@ -88,7 +92,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
   <input id="name" maxlength="12" placeholder="Your callsign" aria-label="Your callsign">
   <div id="who">Power on to see who is here</div>
   <div id="log" aria-live="polite"></div>
-  <form id="send"><input id="text" maxlength="120" placeholder="Text message" aria-label="Text message"><button>SEND</button></form>
+  <div id="quick" class="grid c3"></div><form id="send" style="margin-top:8px"><input id="text" maxlength="120" placeholder="Text message" aria-label="Text message"><button>SEND</button></form>
 </section>
 </div></div>
 <div class="win" id="w-reports" hidden style="left:182px;top:86px"><header><b>📝 Reports</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
@@ -97,8 +101,13 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
 <div class="win" id="w-spaces" hidden style="left:260px;top:140px"><header><b>🗂️ Workspaces</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
 <div class="win" id="w-settings" hidden style="left:286px;top:158px"><header><b>⚙️ Settings</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
 <div class="win" id="w-log" hidden style="left:312px;top:176px"><header><b>🆕 Changelog</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-map" hidden style="left:160px;top:60px"><header><b>🗺️ Map</b><button type="button" class="close">CLOSE</button></header><div class="body"><button type="button" id="share">SHARE MY LOCATION</button><button type="button" id="here">WAYPOINT AT MY POSITION</button><div id="mapbox">Map needs an internet connection.</div><p>Tap the map to add a waypoint.</p><div id="places"></div><button type="button" id="clearpoints">CLEAR WAYPOINTS</button></div></div>
+<div class="win" id="w-game" hidden style="left:190px;top:80px"><header><b>🎯 Game</b><button type="button" class="close">CLOSE</button></header><div class="body"><h2 id="timer">No timer</h2><div id="objectives"></div><button type="button" id="gmtoggle">BECOME GAME MASTER</button><div id="gmtools" hidden><input id="ordernew" maxlength="200" placeholder="Order to send" aria-label="Order to send"><button type="button" id="sendorder">SEND ORDER</button><input id="objnew" maxlength="80" placeholder="New objective" aria-label="New objective"><button type="button" id="addobj">ADD OBJECTIVE</button><input id="mins" type="number" inputmode="numeric" placeholder="Timer minutes" aria-label="Timer minutes"><button type="button" id="starttimer">START TIMER</button><button type="button" id="endgame">CLEAR MISSION</button></div></div></div>
+<div id="order" hidden role="alert"><p id="ordertext"></p><button type="button" id="ack">ROGER</button></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
 
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <script>
 const $=id=>document.getElementById(id);
@@ -186,6 +195,7 @@ function addData(d,g,hostId,dialled){
       d.send({t:'members',ids:[...links.keys()].filter(i=>i!==d.peer)});
     }
     if(dialled)addCall(l,peer.call(d.peer,mic));
+    onJoin(d);
     d.send({t:'name',name:((typeof rank==='string'&&rank?rank+' ':'')+callsign).trim()});
     if(sending)d.send({t:'tx',on:true});
     show('Connected');
@@ -202,6 +212,7 @@ function addData(d,g,hostId,dialled){
       l.tx=now;if(now&&sending)setTx(false);show();
     }
     if(m.t==='call'){callTone();if(navigator.vibrate&&!quiet)navigator.vibrate(300);log(l.name+' is calling');show('Incoming call')}
+    extra(m,l);
     if(m.t==='report')receiveReport(m.r,l.name);
     if(m.t==='msg'){const t=clean(m.text,120);if(t){sound(1500,.08);log(l.name+': '+t)}}
   });
@@ -252,6 +263,7 @@ function tune(){
   });
 }
 function retune(go=true,msg){
+  stopShare();
   entry='';save();
   if(!go){leave();on=false;return show(msg)}
   if(on){leave();show('Tuning…');retry=setTimeout(tune,600)}else show();
@@ -272,7 +284,7 @@ function setTx(state){
 }
 
 $('power').onclick=async()=>{
-  if(on){on=false;leave();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(lock)lock.release().catch(()=>{});return show('Press POWER')}
+  if(on){stopShare();on=false;leave();if(mic)mic.getTracks().forEach(t=>t.stop());mic=null;if(lock)lock.release().catch(()=>{});return show('Press POWER')}
   if(!window.Peer)return show('Load failed. Reload.');
   $('power').disabled=true;
   ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
@@ -432,7 +444,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -460,6 +472,101 @@ function lockNow(){if(!store('pin'))return openApp('settings');setTx(false);$('l
 $('lockbtn').onclick=lockNow;
 $('unlock').onsubmit=e=>{e.preventDefault();if($('pin').value===store('pin'))$('lockscreen').hidden=true;else $('pin').value=''};
 if(store('pin'))lockNow();
+// ---- map, quick messages and game master ----
+let watch=null,myPos=null,map,layer,centred=false,points=store('points')||[],mission=[],gm=false,endAt=0;
+const num=(v,max)=>typeof v==='number'&&isFinite(v)&&Math.abs(v)<=max;
+function away(a,b){
+  const R=6371000,r=Math.PI/180,p1=a[0]*r,p2=b[0]*r,dl=(b[1]-a[1])*r;
+  const d=2*R*Math.asin(Math.sqrt(Math.sin((p2-p1)/2)**2+Math.cos(p1)*Math.cos(p2)*Math.sin(dl/2)**2));
+  const brg=(Math.atan2(Math.sin(dl)*Math.cos(p2),Math.cos(p1)*Math.sin(p2)-Math.sin(p1)*Math.cos(p2)*Math.cos(dl))/r+360)%360;
+  return Math.round(d)+' m, bearing '+String(Math.round(brg)%360).padStart(3,'0')+'°';
+}
+function drawMap(){
+  if($('w-map').hidden)return;
+  const mates=[...links.values()].filter(l=>l.pos).map(l=>({name:l.name,at:l.pos,colour:'#3a8bff'}));
+  const all=[...mates,...points.map(p=>({name:p.name,at:p.at,colour:'#ff7a4d'}))];
+  if(myPos)all.push({name:'You',at:myPos,colour:'#2fb866'});
+  $('places').replaceChildren(...all.map(p=>el('p',p.name+(p.name==='You'?': '+p.at[0].toFixed(5)+', '+p.at[1].toFixed(5):myPos?': '+away(myPos,p.at):': turn on your location to see distance'))));
+  if(!map)return;
+  layer.clearLayers();
+  all.forEach(p=>L.circleMarker(p.at,{radius:8,color:p.colour,fillOpacity:.8}).bindTooltip(el('span',p.name),{permanent:true}).addTo(layer));
+  if(myPos&&!centred){map.setView(myPos,16);centred=true}
+}
+function setupMap(){
+  if(map||!window.L)return;
+  map=L.map('mapbox').setView([54.5,-3],5);
+  L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:19,attribution:'© OpenStreetMap contributors'}).addTo(map);
+  layer=L.layerGroup().addTo(map);
+  map.on('click',e=>addPoint([e.latlng.lat,e.latlng.lng]));
+}
+function addPoint(at){
+  const name=(prompt('Waypoint name','RV')||'').trim().slice(0,20);
+  if(!name)return;
+  points.push({name,at});points=points.slice(-30);store('points',points);broadcast({t:'point',name,at});drawMap();
+}
+function stopShare(){
+  if(watch===null)return;
+  navigator.geolocation.clearWatch(watch);watch=null;myPos=null;centred=false;
+  broadcast({t:'pos',off:true});$('share').textContent='SHARE MY LOCATION';drawMap();
+}
+$('share').onclick=()=>{
+  if(watch!==null)return stopShare();
+  if(!tone)return alert('Set a privacy TONE on the radio first, so strangers on your frequency cannot see where you are.');
+  if(!navigator.geolocation)return alert('Location is not available on this device.');
+  if(!confirm('Everyone on this frequency and tone, including people who join later, will see where you are. Only continue if you know them all.'))return;
+  $('share').textContent='STOP SHARING';
+  watch=navigator.geolocation.watchPosition(p=>{
+    myPos=[p.coords.latitude,p.coords.longitude];broadcast({t:'pos',at:myPos});drawMap();
+  },()=>{stopShare();alert('Could not get your location. Check location permission.')},{enableHighAccuracy:true});
+};
+$('here').onclick=()=>myPos?addPoint(myPos):alert('Turn on your location first, or tap the map.');
+$('clearpoints').onclick=()=>{if(confirm('Clear your waypoints?')){points=[];store('points',points);drawMap()}};
+renderers.map=()=>{setupMap();setTimeout(()=>{if(map)map.invalidateSize();drawMap()},50)};
+
+['Moving','Hold','At RV','Contact','All clear','Need help (game)'].forEach(t=>$('quick').append(btn(t,()=>{
+  if(![...links.values()].some(l=>l.data.open))return show('No one to send to');
+  broadcast({t:'msg',text:t});log('You: '+t);
+})));
+
+function order(text,from){
+  $('ordertext').textContent='ORDER from '+from+': '+text;$('order').hidden=false;
+  log('ORDER from '+from+': '+text);callTone();
+}
+$('ack').onclick=()=>{$('order').hidden=true;broadcast({t:'msg',text:'ROGER, order received'});log('You: ROGER')};
+const missionMsg=()=>({t:'mission',list:mission,left:Math.max(0,Math.round((endAt-Date.now())/1000))});
+function tickClock(){
+  const left=Math.max(0,Math.round((endAt-Date.now())/1000));
+  $('timer').textContent=!endAt?'No timer':left?Math.floor(left/60)+':'+String(left%60).padStart(2,'0'):'TIME UP';
+}
+setInterval(tickClock,500);
+function drawGame(){
+  $('gmtools').hidden=!gm;$('gmtoggle').textContent=gm?'GAME MASTER: ON':'BECOME GAME MASTER';
+  $('objectives').replaceChildren(...(mission.length?mission.map((o,i)=>btn((o.done?'✅ ':'⬜ ')+o.text,()=>{
+    o.done=!o.done;broadcast({t:'done',i,done:o.done,text:o.text});drawGame();
+  })):[el('p','No objectives yet.')]));
+  tickClock();
+}
+$('gmtoggle').onclick=()=>{gm=!gm;drawGame()};
+$('sendorder').onclick=()=>{const t=$('ordernew').value.trim();if(!t)return;broadcast({t:'order',text:t});log('You ordered: '+t);$('ordernew').value=''};
+$('addobj').onclick=()=>{const t=$('objnew').value.trim();if(!t||mission.length>=20)return;mission.push({text:t.slice(0,80),done:false});$('objnew').value='';broadcast(missionMsg());drawGame()};
+$('starttimer').onclick=()=>{const m=Math.min(600,Math.max(0,Number($('mins').value)||0));endAt=m?Date.now()+m*60000:0;broadcast(missionMsg());tickClock()};
+$('endgame').onclick=()=>{mission=[];endAt=0;broadcast(missionMsg());drawGame()};
+renderers.game=drawGame;
+
+function onJoin(d){
+  if(myPos)d.send({t:'pos',at:myPos});
+  if(gm)d.send(missionMsg());
+}
+function extra(m,l){
+  if(m.t==='pos'){l.pos=!m.off&&Array.isArray(m.at)&&num(m.at[0],90)&&num(m.at[1],180)?[m.at[0],m.at[1]]:null;drawMap()}
+  if(m.t==='point'&&Array.isArray(m.at)&&num(m.at[0],90)&&num(m.at[1],180)){points.push({name:clean(m.name,20),at:[m.at[0],m.at[1]]});points=points.slice(-30);store('points',points);log(l.name+' added waypoint '+clean(m.name,20));drawMap()}
+  if(m.t==='order')order(clean(m.text,200),l.name);
+  if(m.t==='mission'&&Array.isArray(m.list)){
+    mission=m.list.slice(0,20).map(o=>({text:clean(o&&o.text,80),done:!!(o&&o.done)}));
+    endAt=num(m.left,36000)&&m.left>0?Date.now()+m.left*1000:0;drawGame();log('Mission updated by '+l.name);
+  }
+  if(m.t==='done'&&mission[m.i]&&mission[m.i].text===m.text){mission[m.i].done=!!m.done;drawGame();log(l.name+(m.done?' completed: ':' reopened: ')+mission[m.i].text)}
+}
 </script>
 </body>
 </html>
