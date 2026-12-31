@@ -63,6 +63,12 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
 #gmtools>*{display:block;width:100%;margin-bottom:8px}
 #order{position:fixed;left:12px;right:12px;top:60px;z-index:9000;max-width:420px;margin:auto;background:#d9481f;border-radius:14px;padding:14px;overflow-wrap:anywhere}
 #order button{width:100%}
+@media(min-width:800px){
+ body{height:100vh;height:100dvh;min-height:0;overflow:hidden}
+ #desk{display:flex;flex-flow:column wrap;align-content:flex-start;width:auto;height:calc(100vh - 70px)}
+ #desk button{width:90px}
+ .win{max-height:calc(100vh - 20px);min-height:0}
+}
 </style>
 </head>
 <body>
@@ -381,6 +387,8 @@ const body=id=>document.querySelector('#w-'+id+' .body');
 let z=1;
 function openApp(id){
   const w=$('w-'+id);w.hidden=false;w.style.zIndex=++z;
+  if(innerWidth>=800&&!w.dataset.placed){w.dataset.placed=1;w.style.left=Math.max(8,Math.min(Math.max(w.offsetLeft,$('desk').offsetWidth+24),innerWidth-w.offsetWidth-8))+'px'}
+  if(innerWidth>=800)w.style.top=Math.max(8,Math.min(w.offsetTop,innerHeight-w.offsetHeight-8))+'px';
   if(renderers[id])renderers[id]();
 }
 function addReport(r){reports.unshift(r);reports=reports.slice(0,200);store('reports',reports)}
