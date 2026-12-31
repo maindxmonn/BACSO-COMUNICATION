@@ -95,10 +95,18 @@ section{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}
 .stealth #ptt.on{background:#0b2014}
 </style>
 <style>#remind{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8000;max-width:420px;margin:auto;background:#3a3216;border-radius:16px;padding:12px}#remind button{padding:10px 16px;margin-right:8px}</style>
+<style>
+#editor{background:#fff;color:#111;border-radius:12px;padding:14px;min-height:300px;overflow-wrap:anywhere;margin-bottom:6px}
+#editor,#editor *{user-select:text;-webkit-user-select:text}
+.stealth #editor{background:#000;color:#777}
+.tools{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:8px}.tools button{padding:8px 12px}
+#pdfpage{overflow:auto}#pdfpage canvas{display:block;background:#fff}
+#desk{row-gap:8px}
+</style>
 </head>
 <body>
 <div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
-<nav id="desk"><button type="button" data-app="radio"><i>📻</i>Radio</button><button type="button" data-app="messages"><i>💬</i>Messages</button><button type="button" data-app="map"><i>🗺️</i>Map</button><button type="button" data-app="game"><i>🎯</i>Game</button><button type="button" data-app="reports"><i>📝</i>Reports</button><button type="button" data-app="books"><i>📘</i>Handbooks</button><button type="button" data-app="templates"><i>📋</i>Templates</button><button type="button" data-app="spaces"><i>🗂️</i>Workspaces</button><button type="button" data-app="settings"><i>⚙️</i>Settings</button><button type="button" data-app="log"><i>🆕</i>Changelog</button></nav>
+<nav id="desk"><button type="button" data-app="radio"><i>📻</i>Radio</button><button type="button" data-app="messages"><i>💬</i>Messages</button><button type="button" data-app="map"><i>🗺️</i>Map</button><button type="button" data-app="game"><i>🎯</i>Game</button><button type="button" data-app="docs"><i>📄</i>Docs</button><button type="button" data-app="pdf"><i>📕</i>PDF</button><button type="button" data-app="reports"><i>📝</i>Reports</button><button type="button" data-app="books"><i>📘</i>Handbooks</button><button type="button" data-app="templates"><i>📋</i>Templates</button><button type="button" data-app="spaces"><i>🗂️</i>Workspaces</button><button type="button" data-app="settings"><i>⚙️</i>Settings</button><button type="button" data-app="log"><i>🆕</i>Changelog</button></nav>
 <div class="win" id="w-radio" hidden style="left:130px;top:50px"><header><b>📻 Radio</b><button type="button" class="close">CLOSE</button></header><div class="body"><main>
 <div id="lcd" class="off">
   <div class="line"><span id="mode">OFF</span><span id="signal"></span></div>
@@ -136,6 +144,8 @@ section{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}
 <div class="win" id="w-game" hidden style="left:190px;top:80px"><header><b>🎯 Game</b><button type="button" class="close">CLOSE</button></header><div class="body"><h2 id="timer">No timer</h2><div id="objectives"></div><button type="button" id="gmtoggle">BECOME GAME MASTER</button><div id="gmtools" hidden><input id="ordernew" maxlength="200" placeholder="Order to send" aria-label="Order to send"><button type="button" id="sendorder">SEND ORDER</button><input id="objnew" maxlength="80" placeholder="New objective" aria-label="New objective"><button type="button" id="addobj">ADD OBJECTIVE</button><input id="mins" type="number" inputmode="numeric" placeholder="Timer minutes" aria-label="Timer minutes"><button type="button" id="starttimer">START TIMER</button><button type="button" id="endgame">CLEAR MISSION</button></div></div></div>
 <div id="order" hidden role="alert"><p id="ordertext"></p><button type="button" id="ack">ROGER</button></div>
 <div id="remind" hidden><p>Your data has not been backed up for a week.</p><button type="button" id="backupnow">EXPORT ZIP</button><button type="button" id="later">LATER</button></div>
+<div class="win" id="w-docs" hidden style="left:220px;top:60px"><header><b>📄 Docs</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-pdf" hidden style="left:240px;top:70px"><header><b>📕 PDF reader</b><button type="button" class="close">CLOSE</button></header><div class="body"><input type="file" id="pdffile" accept=".pdf,application/pdf" aria-label="Open a PDF"><div class="grid c4"><button type="button" id="prev">◀</button><button type="button" id="next">▶</button><button type="button" id="zout">−</button><button type="button" id="zin">+</button></div><p id="pdfinfo">Choose a PDF. It stays on this device.</p><div id="pdfpage"></div></div></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -395,7 +405,7 @@ $('beep').onclick=()=>{beep=!beep;$('beep').textContent=beep?'BEEP ON':'BEEP OFF
 $('mon').onclick=()=>{speaker=!speaker;links.forEach(l=>{if(l.audio)l.audio.muted=!speaker||quiet});$('mon').textContent=speaker?'SPEAKER ON':'SPEAKER OFF'};
 $('ptt').onpointerdown=e=>{if(latch)return setTx(!sending);$('ptt').setPointerCapture(e.pointerId);setTx(true)};
 $('ptt').onpointerup=$('ptt').onpointercancel=$('ptt').onlostpointercapture=()=>{if(!latch)setTx(false)};
-document.oncontextmenu=e=>{if(e.target.tagName!=='INPUT')e.preventDefault()};
+document.oncontextmenu=e=>{if(!/INPUT|TEXTAREA/.test(e.target.tagName)&&!e.target.isContentEditable&&!e.target.closest('#editor'))e.preventDefault()};
 document.addEventListener('visibilitychange',async()=>{
   if(document.hidden)return setTx(false);
   if(on){try{lock=await navigator.wakeLock.request('screen')}catch(e){}}
@@ -475,10 +485,10 @@ const renderers={
     r.onchange=()=>{rank=r.value;store('rank',rank);announce()};
     const note=el('p','The PIN only hides the screen. It does not encrypt anything.');
     body('settings').replaceChildren(el('p','Rank'),r,pin,btn('SAVE PIN',()=>{store('pin',pin.value);pin.value='';note.textContent='Saved'}),note,
-      btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank}))),
+      btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -496,7 +506,7 @@ document.querySelectorAll('.win').forEach(w=>{
   };
 });
 // space bar is push to talk on a PC
-const typing=e=>/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName);
+const typing=e=>e.target.isContentEditable||/INPUT|TEXTAREA|SELECT|BUTTON/.test(e.target.tagName);
 addEventListener('keydown',e=>{if(e.code==='Space'&&!typing(e)&&!$('w-radio').hidden){e.preventDefault();if(!e.repeat)setTx(latch?!sending:true)}});
 addEventListener('keyup',e=>{if(e.code==='Space'&&!latch)setTx(false)});
 addEventListener('blur',()=>setTx(false));
@@ -675,7 +685,7 @@ function makeZip(files){
   const size=dir.reduce((a,p)=>a+p.length,0);
   return new Blob([...parts,...dir,rec(22,[[0,0x06054b50,4],[8,files.length],[10,files.length],[12,size,4],[16,off,4]])],{type:'application/zip'});
 }
-async function readZip(buf){
+async function readZip(buf,want=/\.(json|txt|md)$/i){
   const v=new DataView(buf),dec=new TextDecoder();
   let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
   if(e<0)throw Error('Not a ZIP file.');
@@ -685,7 +695,7 @@ async function readZip(buf){
     const name=dec.decode(new Uint8Array(buf,p+46,n));
     p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
     if(name.endsWith('/')||name.startsWith('__MACOSX'))continue;
-    if(!/\.(json|txt|md)$/i.test(name)||flags&1||usize>20e6||(method!==0&&method!==8)){skipped++;continue}
+    if(!want.test(name)||flags&1||usize>20e6||(method!==0&&method!==8)){skipped++;continue}
     const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);
     let data=new Blob([new Uint8Array(buf,start,csize)]);
     if(method===8){
@@ -712,7 +722,7 @@ async function importFile(f){
 }
 function exportZip(){
   const safe=s=>String(s).replace(/[^a-z0-9 _-]/gi,'').trim().slice(0,40)||'untitled';
-  const files=[['bacso-backup.json',JSON.stringify({reports,books,spaces,rank})],
+  const files=[['bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs})],
     ...reports.map((r,i)=>['reports/'+(i+1)+' '+safe(r.title)+'.txt',reportText(r)]),
     ...books.map((k,i)=>['handbooks/'+(i+1)+' '+safe(k.title)+'.txt',k.title+'\n\n'+k.text])];
   const a=el('a');a.href=URL.createObjectURL(makeZip(files));a.download='bacso-transfer.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
@@ -768,7 +778,7 @@ async function ghSync(save){
   }else if(meta.status!==404)throw Error('GitHub error '+meta.status);
   else if(!save)throw Error('Nothing has been saved to GitHub yet.');
   if(!save)return note;
-  const res=await ghCall(cfg,path,{method:'PUT',body:JSON.stringify({message:'BACSO backup',content:b64(JSON.stringify({reports,books,spaces,rank})),sha})});
+  const res=await ghCall(cfg,path,{method:'PUT',body:JSON.stringify({message:'BACSO backup',content:b64(JSON.stringify({reports,books,spaces,rank,docs})),sha})});
   if(!res.ok)throw Error(res.status===403||res.status===404?'The token cannot write. Give it Contents: Read and write.':'Save failed ('+res.status+'). Try again.');
   store('backup',Date.now());$('remind').hidden=true;
   return 'Saved to GitHub at '+new Date().toLocaleTimeString('en-GB')+'.';
@@ -784,6 +794,152 @@ renderers.settings=()=>{
     btn('SAVE DETAILS',()=>{store('gh',{repo:repo.value.trim(),token:token.value.trim()});note.textContent='Details saved on this device.'}),
     btn('SAVE TO GITHUB',()=>run(true)),btn('LOAD FROM GITHUB',()=>run(false)),note);
 };
+// ---- Docs (word editor) ----
+let docs=store('docs')||[],cur=null;
+const OK={P:1,DIV:1,BR:1,B:1,STRONG:1,I:1,EM:1,U:1,H1:1,H2:1,H3:1,UL:1,OL:1,LI:1};
+// only plain formatting tags survive, never attributes or scripts
+function tidy(html){
+  const src=new DOMParser().parseFromString(String(html),'text/html').body,out=document.createElement('div');
+  (function walk(from,to){from.childNodes.forEach(n=>{
+    if(n.nodeType===3)return to.append(n.textContent);
+    if(n.nodeType!==1||/^(SCRIPT|STYLE|IFRAME|OBJECT|TEMPLATE)$/.test(n.tagName))return;
+    if(!OK[n.tagName])return walk(n,to);
+    const e=document.createElement(n.tagName);to.append(e);walk(n,e);
+  })})(src,out);
+  return out.innerHTML;
+}
+const esc=t=>String(t).replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g,'').replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+const saveDocs=()=>store('docs',docs);
+const fileName=t=>String(t).replace(/[^a-z0-9 _-]/gi,'').trim().slice(0,40)||'document';
+function saveFile(name,blob){const a=el('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000)}
+function toDocx(html){
+  const root=el('div');root.innerHTML=tidy(html);
+  const paras=[];let runs=[],head=0;
+  const flush=force=>{if(runs.length||force)paras.push('<w:p>'+runs.join('')+'</w:p>');runs=[]};
+  (function walk(node,style){node.childNodes.forEach(n=>{
+    if(n.nodeType===3){
+      if(!n.textContent)return;
+      const pr=(style.b||head?'<w:b/>':'')+(style.i?'<w:i/>':'')+(style.u?'<w:u w:val="single"/>':'')+(head?'<w:sz w:val="'+[36,32,28][head-1]+'"/>':'');
+      return runs.push('<w:r><w:rPr>'+pr+'</w:rPr><w:t xml:space="preserve">'+esc(n.textContent)+'</w:t></w:r>');
+    }
+    const t=n.tagName;
+    if(t==='BR'){if(n.nextSibling||!runs.length)flush(true);return}
+    const block=/^(P|DIV|H[1-3]|LI|UL|OL)$/.test(t),h=/^H[1-3]$/.test(t)?+t[1]:0;
+    if(block)flush();
+    if(h)head=h;
+    if(t==='LI')runs.push('<w:r><w:t xml:space="preserve">• </w:t></w:r>');
+    walk(n,{b:style.b||t==='B'||t==='STRONG',i:style.i||t==='I'||t==='EM',u:style.u||t==='U'});
+    if(block)flush();
+    if(h)head=0;
+  })})(root,{});
+  flush();
+  const x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return makeZip([
+    ['[Content_Types].xml',x+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ['_rels/.rels',x+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ['word/document.xml',x+'<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>'+(paras.join('')||'<w:p/>')+'</w:body></w:document>']
+  ]);
+}
+function fromDocx(xml){
+  const d=new DOMParser().parseFromString(xml,'application/xml'),W='http://schemas.openxmlformats.org/wordprocessingml/2006/main';
+  const all=(n,t)=>[...n.getElementsByTagNameNS(W,t)];
+  const onFlag=(r,t)=>{const e=all(r,t)[0];return !!e&&!['0','false','none'].includes(e.getAttributeNS(W,'val'))};
+  return all(d,'p').map(p=>{
+    const style=all(p,'pStyle')[0],m=style&&/^(?:Heading|Title)(\d?)/i.exec(style.getAttributeNS(W,'val'));
+    const size=all(p,'sz')[0],big=size&&+size.getAttributeNS(W,'val')>=28;
+    const tag=m?'h'+Math.min(3,+m[1]||1):big?'h2':'p';
+    const inner=all(p,'r').map(r=>{
+      let t=[...r.children].map(c=>c.localName==='t'?esc(c.textContent):c.localName==='br'?'<br>':c.localName==='tab'?' ':'').join('');
+      if(!t)return '';
+      if(tag==='p'){if(onFlag(r,'b'))t='<b>'+t+'</b>';if(onFlag(r,'i'))t='<i>'+t+'</i>';if(onFlag(r,'u'))t='<u>'+t+'</u>'}
+      return t;
+    }).join('');
+    return '<'+tag+'>'+(inner||'<br>')+'</'+tag+'>';
+  }).join('');
+}
+function newDoc(title,html){
+  const d={id:Date.now().toString(36)+Math.random().toString(36).slice(2,8),title:title.slice(0,100),html:tidy(html),updated:Date.now()};
+  docs.unshift(d);saveDocs();return d;
+}
+async function openDocFile(f){
+  if(f.size>10e6)throw Error('That file is too big.');
+  const name=f.name.replace(/\.\w+$/,'');
+  if(/\.docx$/i.test(f.name)){
+    const {files}=await readZip(await f.arrayBuffer(),/^word\/document\.xml$/);
+    if(!files.length)throw Error('That is not a Word document.');
+    return newDoc(name,fromDocx(files[0][1]));
+  }
+  const text=await f.text();
+  return newDoc(name,/\.html?$/i.test(f.name)?text:text.split(/\r?\n/).map(l=>'<p>'+(esc(l)||'<br>')+'</p>').join(''));
+}
+function docList(){
+  cur=null;
+  const up=el('input'),note=el('p','');up.type='file';up.accept='.docx,.txt,.md,.html';up.setAttribute('aria-label','Open a document');
+  up.onchange=async()=>{const f=up.files[0];if(!f)return;try{editDoc(await openDocFile(f))}catch(e){note.textContent=e.message}};
+  body('docs').replaceChildren(btn('+ NEW DOCUMENT',()=>editDoc(newDoc('Untitled','<p><br></p>'))),el('p','Open a Word (.docx) or text file:'),up,note,...docs.map(d=>btn(d.title,()=>editDoc(d))));
+}
+function editDoc(d){
+  cur=d;
+  const title=field('input','Document title',d.title),bar=el('div',undefined,'tools'),ed=el('div'),info=el('p','');
+  ed.id='editor';ed.contentEditable='true';ed.setAttribute('role','textbox');ed.setAttribute('aria-label','Document text');ed.innerHTML=tidy(d.html);
+  const keep=()=>{d.title=title.value.trim()||'Untitled';d.html=tidy(ed.innerHTML);d.updated=Date.now();saveDocs();info.textContent=(ed.innerText.trim().split(/\s+/).filter(Boolean).length)+' words · saved on this device'};
+  title.oninput=ed.oninput=keep;
+  ed.onpaste=e=>{e.preventDefault();document.execCommand('insertText',false,e.clipboardData.getData('text/plain'))};
+  [['B','bold'],['I','italic'],['U','underline'],['Heading','formatBlock','h2'],['Normal','formatBlock','p'],['• List','insertUnorderedList'],['Undo','undo'],['Redo','redo']].forEach(([label,cmd,arg])=>{
+    const b=btn(label,()=>{ed.focus();document.execCommand(cmd,false,arg);keep()});b.onpointerdown=e=>e.preventDefault();bar.append(b);
+  });
+  body('docs').replaceChildren(btn('BACK',docList),title,bar,ed,info,
+    btn('SAVE AS WORD (.docx)',()=>saveFile(fileName(d.title)+'.docx',toDocx(ed.innerHTML))),
+    btn('SAVE AS TEXT',()=>download(fileName(d.title)+'.txt',ed.innerText)),
+    btn('DELETE',()=>{if(confirm('Delete this document?')){docs.splice(docs.indexOf(d),1);saveDocs();docList()}}));
+}
+renderers.docs=()=>{if(!cur)docList()};
+
+// keep documents in backups and imports
+const importOld=importData;
+importData=data=>{
+  let n=0,rest=data;
+  if(isObj(data)&&Array.isArray(data.docs)){
+    rest={...data};delete rest.docs;
+    data.docs.forEach(x=>{
+      if(!x||typeof x.html!=='string'||typeof x.id!=='string')return;
+      const d={id:x.id,title:String(x.title||'Untitled').slice(0,100),html:tidy(x.html),updated:+x.updated||0};
+      const have=docs.find(k=>k.id===d.id);
+      if(!have){docs.push(d);n++}else if(d.updated>have.updated){Object.assign(have,d);n++}
+    });
+    saveDocs();if(n){cur=null;if(!$('w-docs').hidden)docList()}
+  }
+  return importOld(rest)+(n?' Also '+n+' documents.':'');
+};
+
+// ---- PDF reader ----
+const PDFJS='https://unpkg.com/pdfjs-dist@4.10.38/legacy/build/';
+let pdfLib,pdf=null,pageNo=1,zoom=1,drawing=0;
+async function drawPage(){
+  if(!pdf)return;
+  const mine=++drawing,page=await pdf.getPage(pageNo),base=page.getViewport({scale:1});
+  const width=Math.max(200,$('pdfpage').clientWidth)*zoom,view=page.getViewport({scale:width/base.width});
+  const dpr=Math.min(2,devicePixelRatio||1,Math.sqrt(12e6/(view.width*view.height)));
+  const c=el('canvas');c.width=view.width*dpr;c.height=view.height*dpr;c.style.width=view.width+'px';
+  await page.render({canvasContext:c.getContext('2d'),viewport:view,transform:[dpr,0,0,dpr,0,0]}).promise;
+  if(mine!==drawing)return;
+  $('pdfpage').replaceChildren(c);$('pdfinfo').textContent='Page '+pageNo+' of '+pdf.numPages;
+}
+$('pdffile').onchange=async()=>{
+  const f=$('pdffile').files[0];if(!f)return;
+  $('pdfinfo').textContent='Opening…';
+  try{
+    if(!pdfLib){pdfLib=await import(PDFJS+'pdf.min.mjs');pdfLib.GlobalWorkerOptions.workerSrc=PDFJS+'pdf.worker.min.mjs'}
+    if(pdf)pdf.destroy();pdf=null;$('pdfpage').replaceChildren();
+    pdf=await pdfLib.getDocument({data:await f.arrayBuffer(),isEvalSupported:false}).promise;
+    pageNo=1;zoom=1;await drawPage();
+  }catch(e){$('pdfinfo').textContent=e.name==='PasswordException'?'That PDF is password-protected.':'Could not open that PDF. Check your internet connection.'}
+  $('pdffile').value='';
+};
+const turn=n=>{if(pdf){pageNo=Math.min(pdf.numPages,Math.max(1,pageNo+n));drawPage()}};
+$('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
+$('zin').onclick=()=>{zoom=Math.min(3,zoom+.25);drawPage()};
+$('zout').onclick=()=>{zoom=Math.max(.5,zoom-.25);drawPage()};
 </script>
 </body>
 </html>
