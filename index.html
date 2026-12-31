@@ -391,7 +391,7 @@ function openApp(id){
   if(innerWidth>=800)w.style.top=Math.max(8,Math.min(w.offsetTop,innerHeight-w.offsetHeight-8))+'px';
   if(renderers[id])renderers[id]();
 }
-function addReport(r){reports.unshift(r);reports=reports.slice(0,200);store('reports',reports)}
+function addReport(r){reports.unshift(r);reports=reports.slice(0,5000);store('reports',reports)}
 const reportText=r=>'EXERCISE / UNOFFICIAL\n'+r.type+': '+r.title+'\nWorkspace: '+r.space+'\nBy: '+r.by+'\nTime: '+r.time+'\n\n'+r.text;
 function download(name,text){const a=el('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/plain'}));a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),1000)}
 
@@ -452,7 +452,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -575,6 +575,60 @@ function extra(m,l){
   }
   if(m.t==='done'&&mission[m.i]&&mission[m.i].text===m.text){mission[m.i].done=!!m.done;drawGame();log(l.name+(m.done?' completed: ':' reopened: ')+mission[m.i].text)}
 }
+// ---- import old BASCO data (.json) ----
+const isObj=v=>v&&typeof v==='object'&&!Array.isArray(v);
+const first=(o,keys)=>{for(const k of keys){const v=o[k];if((typeof v==='string'&&v.trim())||typeof v==='number')return String(v).trim()}return ''};
+const TITLE=['title','name','subject','report_title','heading'],TEXT=['content','body','text','description','details','summary'];
+function gather(node,path,out,depth=0){
+  if(depth>6||!node||typeof node!=='object')return;
+  if(Array.isArray(node))return node.forEach(v=>gather(v,path,out,depth+1));
+  if(first(node,TITLE)||first(node,TEXT)){out.push({o:node,path});return}
+  Object.entries(node).forEach(([k,v])=>gather(v,path+' '+k.toLowerCase(),out,depth+1));
+}
+function everything(o,skip){
+  return Object.entries(o).filter(([k,v])=>!skip.includes(k)&&v!==null&&v!==''&&!(Array.isArray(v)&&!v.length))
+    .map(([k,v])=>k.replace(/_/g,' ')+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n');
+}
+function importData(data){
+  let added=0,manuals=0,same=0;
+  const haveR=new Set(reports.map(r=>r.title+'\u0000'+r.text)),haveB=new Set(books.map(k=>k.title+'\u0000'+k.text));
+  const found=[];gather(data,'',found);
+  found.forEach(({o,path})=>{
+    const titleKey=TITLE.find(k=>first(o,[k])),textKey=TEXT.find(k=>first(o,[k]));
+    const title=(first(o,TITLE)||'Untitled').slice(0,200),main=first(o,TEXT);
+    const more=everything(o,[titleKey,textKey].filter(Boolean));
+    const text=[main,more].filter(Boolean).join('\n\n');
+    if(/handbook|manual|books|template|document/.test(path)){
+      if(haveB.has(title+'\u0000'+text))return void same++;
+      haveB.add(title+'\u0000'+text);books.push({title,text});manuals++;return;
+    }
+    if(haveR.has(title+'\u0000'+text))return void same++;
+    haveR.add(title+'\u0000'+text);
+    const space=first(o,['space','workspace','workspace_name','category'])||'Imported';
+    if(!spaces.includes(space))spaces.push(space);
+    reports.push({type:first(o,['type','report_type','classification','level','category'])||'REPORT',title,space,text,
+      by:first(o,['by','author','created_by','author_name'])||'Imported',time:first(o,['time','date','created_date','created_at','updated_date'])});
+    added++;
+  });
+  // a BACSO OS backup also carries these
+  if(isObj(data)){
+    if(Array.isArray(data.spaces))data.spaces.forEach(s=>{if(typeof s==='string'&&!spaces.includes(s))spaces.push(s)});
+    if(!rank&&RANKS.includes(data.rank))rank=data.rank;
+  }
+  const ok=[['reports',reports],['books',books],['spaces',spaces],['rank',rank]].map(([k,v])=>{try{localStorage.setItem('os_'+k,JSON.stringify(v));return true}catch(e){return false}}).every(Boolean);
+  return 'Imported '+added+' reports and '+manuals+' handbooks. Skipped '+same+' already here.'+(ok?'':' WARNING: too big to save on this device, so it will be lost when you close the app.')+(added+manuals+same?'':' Nothing recognised in this file.');
+}
+const baseSettings=renderers.settings;
+renderers.settings=()=>{
+  baseSettings();
+  const file=el('input'),note=el('p','');file.type='file';file.accept='.json,application/json';file.setAttribute('aria-label','Import a JSON file');
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    try{note.textContent=importData(JSON.parse(await f.text()))}catch(e){note.textContent='That file is not valid JSON.'}
+    file.value='';
+  };
+  body('settings').prepend(el('h3','Import old data (.json)'),file,note);
+};
 </script>
 </body>
 </html>
