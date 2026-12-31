@@ -103,11 +103,43 @@ section{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}
 #pdfpage{overflow:auto}#pdfpage canvas{display:block;background:#fff}
 #desk{row-gap:8px}
 </style>
+<style>
+body{background:radial-gradient(1200px 700px at 15% -10%,var(--w1,#1f3b2a) 0,transparent 60%),radial-gradient(900px 600px at 100% 100%,var(--w2,#14273a) 0,transparent 60%),#0a0d10}
+#bar{color:var(--accent)}
+#desk{grid-template-columns:repeat(4,1fr);gap:4px;margin-top:10px}
+#desk button{padding:8px 0;font-size:11px}
+#desk i{width:56px;height:56px;margin-bottom:6px;color:var(--accent);background:linear-gradient(145deg,var(--w1,#2f5d3d),#12161b)}
+#desk svg{width:30px;height:30px}
+#widget{margin-top:12px;padding:14px;border-radius:18px;background:#ffffff0d;border:1px solid #ffffff12;display:flex;flex-direction:column;gap:4px}
+#widget b{color:var(--accent)}
+.win:not([hidden]){animation:pop .18s ease-out}
+@keyframes pop{from{opacity:0;transform:scale(.96)}}
+@media(prefers-reduced-motion:reduce){.win:not([hidden]){animation:none}}
+.win header b{color:var(--accent)}
+#frame{width:100%;height:55vh;border:0;border-radius:12px;background:#fff}
+#nav{margin-bottom:0}#marks{margin-top:8px}
+.calgrid{display:grid;grid-template-columns:repeat(7,1fr);gap:4px;text-align:center;margin-top:8px}
+.calgrid button{padding:9px 0}.calgrid .has{box-shadow:inset 0 -3px 0 var(--accent)}.calgrid .sel{background:var(--accent);color:#000}
+#w-cal .grid b{align-self:center;text-align:center}
+#sum{font-size:30px;text-align:right}#calckeys button{font-size:22px;padding:14px 0}
+#pad{width:100%;touch-action:none;border-radius:12px;margin:8px 0;display:block}
+#tasks{display:none}
+.stealth{--accent:#8a3a22;--w1:#000;--w2:#000}
+@media(min-width:800px){
+ #widget{position:fixed;right:16px;top:64px;width:260px;margin:0}
+ #desk{grid-template-columns:none;margin-top:14px;gap:4px;height:calc(100vh - 120px)}
+ #desk button{width:84px;padding:4px 0}#desk i{width:42px;height:42px;margin-bottom:3px}#desk svg{width:23px;height:23px}
+ #tasks{display:flex;gap:6px;position:fixed;left:50%;transform:translateX(-50%);bottom:8px;max-width:96vw;overflow-x:auto;padding:6px;border-radius:16px;background:#0009;z-index:7000}
+ #tasks:empty{display:none}#tasks button{padding:6px 12px;font-size:12px;white-space:nowrap}
+ .win{max-height:calc(100vh - 124px)}
+}
+</style>
 </head>
 <body>
-<div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
-<nav id="desk"><button type="button" data-app="radio"><i>📻</i>Radio</button><button type="button" data-app="messages"><i>💬</i>Messages</button><button type="button" data-app="map"><i>🗺️</i>Map</button><button type="button" data-app="game"><i>🎯</i>Game</button><button type="button" data-app="docs"><i>📄</i>Docs</button><button type="button" data-app="pdf"><i>📕</i>PDF</button><button type="button" data-app="reports"><i>📝</i>Reports</button><button type="button" data-app="books"><i>📘</i>Handbooks</button><button type="button" data-app="templates"><i>📋</i>Templates</button><button type="button" data-app="spaces"><i>🗂️</i>Workspaces</button><button type="button" data-app="settings"><i>⚙️</i>Settings</button><button type="button" data-app="log"><i>🆕</i>Changelog</button></nav>
-<div class="win" id="w-radio" hidden style="left:130px;top:50px"><header><b>📻 Radio</b><button type="button" class="close">CLOSE</button></header><div class="body"><main>
+<div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="syncstate"></span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
+<div id="widget"></div>
+<nav id="desk"><button type="button" data-app="radio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M9 8V3M10 11h4"/><circle cx="12" cy="16.5" r="2"/></svg></i>Radio</button><button type="button" data-app="messages"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i>Messages</button><button type="button" data-app="map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></i>Map</button><button type="button" data-app="game"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></i>Game</button><button type="button" data-app="docs"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i>Docs</button><button type="button" data-app="pdf"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M9 17c3-2 4-6 3-7s-1 4 4 5"/></svg></i>PDF</button><button type="button" data-app="browser"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></i>Browser</button><button type="button" data-app="notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12h5"/></svg></i>Notes</button><button type="button" data-app="cal"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i>Calendar</button><button type="button" data-app="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i>Calculator</button><button type="button" data-app="draw"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></i>Draw</button><button type="button" data-app="reports"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5"/></svg></i>Reports</button><button type="button" data-app="books"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11"/></svg></i>Handbooks</button><button type="button" data-app="templates"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></i>Templates</button><button type="button" data-app="spaces"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></i>Workspaces</button><button type="button" data-app="settings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i>Settings</button><button type="button" data-app="log"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></i>Changelog</button></nav>
+<div class="win" id="w-radio" hidden style="left:130px;top:50px"><header><b>Radio</b><button type="button" class="close">CLOSE</button></header><div class="body"><main>
 <div id="lcd" class="off">
   <div class="line"><span id="mode">OFF</span><span id="signal"></span></div>
   <div id="freq">446.006</div>
@@ -127,25 +159,31 @@ section{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}
 <p>This works over the internet, not radio waves. It is not for emergencies: call 999. Anyone on your frequency and tone can hear and message you. Keep the screen on.</p>
 </details></section>
 </main></div></div>
-<div class="win" id="w-messages" hidden style="left:156px;top:68px"><header><b>💬 Messages</b><button type="button" class="close">CLOSE</button></header><div class="body"><section>
+<div class="win" id="w-messages" hidden style="left:156px;top:68px"><header><b>Messages</b><button type="button" class="close">CLOSE</button></header><div class="body"><section>
   <input id="name" maxlength="12" placeholder="Your callsign" aria-label="Your callsign">
   <div id="who">Power on to see who is here</div>
   <div id="log" aria-live="polite"></div>
   <div id="quick" class="grid c3"></div><form id="send" style="margin-top:8px"><input id="text" maxlength="120" placeholder="Text message" aria-label="Text message"><button>SEND</button></form>
 </section>
 </div></div>
-<div class="win" id="w-reports" hidden style="left:182px;top:86px"><header><b>📝 Reports</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-books" hidden style="left:208px;top:104px"><header><b>📘 Handbooks</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-templates" hidden style="left:234px;top:122px"><header><b>📋 Templates</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-spaces" hidden style="left:260px;top:140px"><header><b>🗂️ Workspaces</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-settings" hidden style="left:286px;top:158px"><header><b>⚙️ Settings</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-log" hidden style="left:312px;top:176px"><header><b>🆕 Changelog</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-map" hidden style="left:160px;top:60px"><header><b>🗺️ Map</b><button type="button" class="close">CLOSE</button></header><div class="body"><button type="button" id="share">SHARE MY LOCATION</button><button type="button" id="here">WAYPOINT AT MY POSITION</button><div id="mapbox">Map needs an internet connection.</div><p>Tap the map to add a waypoint.</p><div id="places"></div><button type="button" id="clearpoints">CLEAR WAYPOINTS</button></div></div>
-<div class="win" id="w-game" hidden style="left:190px;top:80px"><header><b>🎯 Game</b><button type="button" class="close">CLOSE</button></header><div class="body"><h2 id="timer">No timer</h2><div id="objectives"></div><button type="button" id="gmtoggle">BECOME GAME MASTER</button><div id="gmtools" hidden><input id="ordernew" maxlength="200" placeholder="Order to send" aria-label="Order to send"><button type="button" id="sendorder">SEND ORDER</button><input id="objnew" maxlength="80" placeholder="New objective" aria-label="New objective"><button type="button" id="addobj">ADD OBJECTIVE</button><input id="mins" type="number" inputmode="numeric" placeholder="Timer minutes" aria-label="Timer minutes"><button type="button" id="starttimer">START TIMER</button><button type="button" id="endgame">CLEAR MISSION</button></div></div></div>
+<div class="win" id="w-reports" hidden style="left:182px;top:86px"><header><b>Reports</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-books" hidden style="left:208px;top:104px"><header><b>Handbooks</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-templates" hidden style="left:234px;top:122px"><header><b>Templates</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-spaces" hidden style="left:260px;top:140px"><header><b>Workspaces</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-settings" hidden style="left:286px;top:158px"><header><b>Settings</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-log" hidden style="left:312px;top:176px"><header><b>Changelog</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-map" hidden style="left:160px;top:60px"><header><b>Map</b><button type="button" class="close">CLOSE</button></header><div class="body"><button type="button" id="share">SHARE MY LOCATION</button><button type="button" id="here">WAYPOINT AT MY POSITION</button><div id="mapbox">Map needs an internet connection.</div><p>Tap the map to add a waypoint.</p><div id="places"></div><button type="button" id="clearpoints">CLEAR WAYPOINTS</button></div></div>
+<div class="win" id="w-game" hidden style="left:190px;top:80px"><header><b>Game</b><button type="button" class="close">CLOSE</button></header><div class="body"><h2 id="timer">No timer</h2><div id="objectives"></div><button type="button" id="gmtoggle">BECOME GAME MASTER</button><div id="gmtools" hidden><input id="ordernew" maxlength="200" placeholder="Order to send" aria-label="Order to send"><button type="button" id="sendorder">SEND ORDER</button><input id="objnew" maxlength="80" placeholder="New objective" aria-label="New objective"><button type="button" id="addobj">ADD OBJECTIVE</button><input id="mins" type="number" inputmode="numeric" placeholder="Timer minutes" aria-label="Timer minutes"><button type="button" id="starttimer">START TIMER</button><button type="button" id="endgame">CLEAR MISSION</button></div></div></div>
 <div id="order" hidden role="alert"><p id="ordertext"></p><button type="button" id="ack">ROGER</button></div>
 <div id="remind" hidden><p>Your data has not been backed up for a week.</p><button type="button" id="backupnow">EXPORT ZIP</button><button type="button" id="later">LATER</button></div>
-<div class="win" id="w-docs" hidden style="left:220px;top:60px"><header><b>📄 Docs</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
-<div class="win" id="w-pdf" hidden style="left:240px;top:70px"><header><b>📕 PDF reader</b><button type="button" class="close">CLOSE</button></header><div class="body"><input type="file" id="pdffile" accept=".pdf,application/pdf" aria-label="Open a PDF"><div class="grid c4"><button type="button" id="prev">◀</button><button type="button" id="next">▶</button><button type="button" id="zout">−</button><button type="button" id="zin">+</button></div><p id="pdfinfo">Choose a PDF. It stays on this device.</p><div id="pdfpage"></div></div></div>
+<div class="win" id="w-docs" hidden style="left:220px;top:60px"><header><b>Docs</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-pdf" hidden style="left:240px;top:70px"><header><b>PDF reader</b><button type="button" class="close">CLOSE</button></header><div class="body"><input type="file" id="pdffile" accept=".pdf,application/pdf" aria-label="Open a PDF"><div class="grid c4"><button type="button" id="prev">◀</button><button type="button" id="next">▶</button><button type="button" id="zout">−</button><button type="button" id="zin">+</button></div><p id="pdfinfo">Choose a PDF. It stays on this device.</p><div id="pdfpage"></div></div></div>
+<div class="win" id="w-browser" hidden style="left:200px;top:55px"><header><b>Browser</b><button type="button" class="close">CLOSE</button></header><div class="body"><form id="nav"><input id="url" placeholder="Address or search" aria-label="Address or search" autocapitalize="off" autocorrect="off"><button>GO</button></form><div class="grid c3"><button type="button" id="webback">BACK</button><button type="button" id="mark">BOOKMARK</button><button type="button" id="outside">OPEN OUTSIDE</button></div><div id="marks" class="tools"></div><p id="webnote">Searches and many big sites open in your normal browser.</p><iframe id="frame" title="Web page" sandbox="allow-scripts allow-same-origin allow-forms allow-popups" referrerpolicy="no-referrer"></iframe></div></div>
+<div class="win" id="w-notes" hidden style="left:230px;top:65px"><header><b>Notes</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-cal" hidden style="left:260px;top:75px"><header><b>Calendar</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-calc" hidden style="left:290px;top:85px"><header><b>Calculator</b><button type="button" class="close">CLOSE</button></header><div class="body"><input id="sum" inputmode="none" aria-label="Sum" placeholder="0"><p id="calcnote"></p><div id="calckeys" class="grid c4"></div></div></div>
+<div class="win" id="w-draw" hidden style="left:320px;top:60px"><header><b>Drawing board</b><button type="button" class="close">CLOSE</button></header><div class="body"><div class="grid c3"><select id="colour" aria-label="Pen colour"><option value="#111111">Black</option><option value="#d92d20">Red</option><option value="#1d6fe0">Blue</option><option value="#1f9a50">Green</option><option value="#ffffff">Eraser</option></select><select id="size" aria-label="Pen size"><option value="4">Thin</option><option value="10" selected>Medium</option><option value="22">Thick</option></select><button type="button" id="undo">UNDO</button></div><canvas id="pad" width="900" height="1100"></canvas><button type="button" id="savepad">SAVE PICTURE</button><button type="button" id="wipe">CLEAR</button></div></div>
+<div id="tasks"></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -424,7 +462,7 @@ let z=1;
 function openApp(id){
   const w=$('w-'+id);w.hidden=false;w.style.zIndex=++z;
   if(innerWidth>=800&&!w.dataset.placed){w.dataset.placed=1;w.style.left=Math.max(8,Math.min(Math.max(w.offsetLeft,$('desk').offsetWidth+24),innerWidth-w.offsetWidth-8))+'px'}
-  if(innerWidth>=800)w.style.top=Math.max(8,Math.min(w.offsetTop,innerHeight-w.offsetHeight-8))+'px';
+  if(innerWidth>=800)w.style.top=Math.max(64,Math.min(w.offsetTop,innerHeight-w.offsetHeight-62))+'px';
   if(renderers[id])renderers[id]();
 }
 function addReport(r){reports.unshift(r);reports=reports.slice(0,5000);store('reports',reports)}
@@ -485,10 +523,10 @@ const renderers={
     r.onchange=()=>{rank=r.value;store('rank',rank);announce()};
     const note=el('p','The PIN only hides the screen. It does not encrypt anything.');
     body('settings').replaceChildren(el('p','Rank'),r,pin,btn('SAVE PIN',()=>{store('pin',pin.value);pin.value='';note.textContent='Saved'}),note,
-      btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs}))),
+      btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs,entries}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -722,7 +760,7 @@ async function importFile(f){
 }
 function exportZip(){
   const safe=s=>String(s).replace(/[^a-z0-9 _-]/gi,'').trim().slice(0,40)||'untitled';
-  const files=[['bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs})],
+  const files=[['bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs,entries})],
     ...reports.map((r,i)=>['reports/'+(i+1)+' '+safe(r.title)+'.txt',reportText(r)]),
     ...books.map((k,i)=>['handbooks/'+(i+1)+' '+safe(k.title)+'.txt',k.title+'\n\n'+k.text])];
   const a=el('a');a.href=URL.createObjectURL(makeZip(files));a.download='bacso-transfer.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
@@ -774,11 +812,13 @@ async function ghSync(save){
     const raw=await ghCall(cfg,path,{},'application/vnd.github.raw+json');
     if(!raw.ok)throw Error('Could not read the saved data.');
     // merge first, so saving from one device does not wipe another's reports
-    note=importData(await raw.json());
+    const remote=await raw.json();
+    note=mergeRemote(remote);
+    if(save&&shape(remote)===shape(payload())){store('backup',Date.now());return 'Already up to date.'}
   }else if(meta.status!==404)throw Error('GitHub error '+meta.status);
   else if(!save)throw Error('Nothing has been saved to GitHub yet.');
   if(!save)return note;
-  const res=await ghCall(cfg,path,{method:'PUT',body:JSON.stringify({message:'BACSO backup',content:b64(JSON.stringify({reports,books,spaces,rank,docs})),sha})});
+  const res=await ghCall(cfg,path,{method:'PUT',body:JSON.stringify({message:'BACSO backup',content:b64(JSON.stringify(payload())),sha})});
   if(!res.ok)throw Error(res.status===403||res.status===404?'The token cannot write. Give it Contents: Read and write.':'Save failed ('+res.status+'). Try again.');
   store('backup',Date.now());$('remind').hidden=true;
   return 'Saved to GitHub at '+new Date().toLocaleTimeString('en-GB')+'.';
@@ -907,7 +947,7 @@ importData=data=>{
       const have=docs.find(k=>k.id===d.id);
       if(!have){docs.push(d);n++}else if(d.updated>have.updated){Object.assign(have,d);n++}
     });
-    saveDocs();if(n){cur=null;if(!$('w-docs').hidden)docList()}
+    saveDocs();if(n&&!(cur&&!$('w-docs').hidden)){cur=null;if(!$('w-docs').hidden)docList()}
   }
   return importOld(rest)+(n?' Also '+n+' documents.':'');
 };
@@ -940,6 +980,192 @@ const turn=n=>{if(pdf){pageNo=Math.min(pdf.numPages,Math.max(1,pageNo+n));drawPa
 $('prev').onclick=()=>turn(-1);$('next').onclick=()=>turn(1);
 $('zin').onclick=()=>{zoom=Math.min(3,zoom+.25);drawPage()};
 $('zout').onclick=()=>{zoom=Math.max(.5,zoom-.25);drawPage()};
+// ---- automatic sync ----
+let gone=store('gone')||{},syncing=false;
+const hash=t=>{let a=2166136261,b=5381;for(let i=0;i<t.length;i++){const c=t.charCodeAt(i);a=Math.imul(a^c,16777619)>>>0;b=(Math.imul(b,33)^c)>>>0}return a.toString(36)+b.toString(36)};
+const rKey=r=>'r'+hash(r.title+'\u0000'+r.text),bKey=k=>'b'+hash(k.title+'\u0000'+k.text),dKey=d=>'d'+d.id;
+const eKey=e=>'e'+e.id;
+const allKeys=()=>[...reports.map(rKey),...books.map(bKey),...docs.map(dKey),...entries.map(eKey)];
+const payload=()=>({reports,books,spaces,rank,docs,entries,gone});
+const shape=p=>JSON.stringify([(p.reports||[]).map(rKey).sort(),(p.books||[]).map(bKey).sort(),(p.docs||[]).map(d=>d.id+':'+d.updated).sort(),(p.entries||[]).map(d=>d.id+':'+d.updated).sort(),[...(p.spaces||[])].sort(),Object.keys(p.gone||{}).sort()]);
+// anything we had at the last sync and no longer have was deleted here
+function noteDeletions(repo){
+  const last=store('synced');if(!last||last.repo!==repo)return;
+  const now=new Set(allKeys());last.keys.forEach(k=>{if(!now.has(k))gone[k]=1});store('gone',gone);
+}
+function dropGone(){
+  reports=reports.filter(r=>!gone[rKey(r)]);books=books.filter(k=>!gone[bKey(k)]);docs=docs.filter(d=>!gone[dKey(d)]);entries=entries.filter(e=>!gone[eKey(e)]);store('entries',entries);
+  store('reports',reports);store('books',books);store('docs',docs);
+}
+function mergeRemote(remote){
+  Object.assign(gone,isObj(remote.gone)?remote.gone:{});store('gone',gone);dropGone();
+  const fresh={...remote,reports:(remote.reports||[]).filter(r=>!gone[rKey(r)]),books:(remote.books||[]).filter(k=>!gone[bKey(k)]),docs:(remote.docs||[]).filter(d=>!gone[dKey(d)]),entries:(remote.entries||[]).filter(e=>!gone[eKey(e)])};
+  delete fresh.gone;
+  const note=importData(fresh);
+  if(note.includes('WARNING'))throw Error('This device is out of storage, so sync stopped.');
+  return note;
+}
+const editing=()=>(!$('w-notes').hidden&&openNote)||(!$('w-docs').hidden&&cur)||document.querySelector('#w-reports textarea')&&!$('w-reports').hidden;
+const autoOn=()=>{const c=store('gh');return !!(c&&c.token&&store('auto')!==false)};
+async function autoSync(){
+  if(!autoOn()||syncing||document.hidden||editing()&&!changedHere())return;
+  try{await ghSync(true);$('syncstate').textContent='SYNCED '+$('clock').textContent}
+  catch(e){$('syncstate').textContent='NOT SYNCED'}
+}
+const changedHere=()=>{const last=store('synced');return !last||last.shape!==shape(payload())};
+const oneSync=ghSync;
+ghSync=async save=>{
+  if(syncing)throw Error('Already syncing. Try again in a moment.');
+  syncing=true;
+  try{
+    const cfg=store('gh');if(cfg)noteDeletions(cfg.repo);
+    const msg=await oneSync(save);
+    if(save)store('synced',{repo:cfg.repo,keys:allKeys(),shape:shape(payload())});
+    if(!$('w-reports').hidden&&!document.querySelector('#w-reports textarea, #w-reports pre'))renderers.reports();
+    if(!$('w-books').hidden&&!document.querySelector('#w-books pre')&&!$('w-books').contains(document.activeElement))renderers.books();
+    return msg;
+  }finally{syncing=false}
+};
+const manualSettings=renderers.settings;
+renderers.settings=()=>{
+  manualSettings();
+  const t=btn('',()=>{store('auto',store('auto')===false);label();autoSync()}),label=()=>t.textContent=store('auto')===false?'AUTO SYNC: OFF':'AUTO SYNC: ON';
+  label();body('settings').prepend(t);
+};
+addEventListener('visibilitychange',()=>{if(!document.hidden)autoSync()});
+addEventListener('online',autoSync);
+setInterval(()=>{if(autoOn()&&changedHere())autoSync()},15000);
+setInterval(autoSync,120000);
+setTimeout(autoSync);
+// ---- notes and calendar (they sync) ----
+let entries=store('entries')||[],openNote=null,month=new Date(),day='';
+const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const saveEntries=()=>store('entries',entries);
+const cleanEntry=x=>x&&typeof x.id==='string'&&(x.kind==='note'||x.kind==='event')?{id:x.id,kind:x.kind,title:clean(x.title,100),text:clean(x.text,20000),date:clean(x.date,10),updated:+x.updated||0}:null;
+function noteList(){
+  openNote=null;
+  body('notes').replaceChildren(btn('+ NEW NOTE',()=>{const n={id:newId(),kind:'note',title:'',text:'',date:'',updated:Date.now()};editNote(n)}),
+    ...entries.filter(x=>x.kind==='note').sort((a,b)=>b.updated-a.updated).map(n=>btn(n.title||n.text.split('\n')[0].slice(0,40)||'Empty note',()=>editNote(n))));
+}
+function editNote(n){
+  openNote=n;
+  const t=field('input','Title',n.title),x=field('textarea','Write a note',n.text);
+  t.oninput=x.oninput=()=>{n.title=t.value.slice(0,100);n.text=x.value.slice(0,20000);n.updated=Date.now();if(!entries.includes(n))entries.push(n);saveEntries()};
+  body('notes').replaceChildren(btn('BACK',noteList),t,x,btn('DELETE',()=>{if(confirm('Delete this note?')){entries=entries.filter(e=>e.id!==n.id);saveEntries();noteList()}}));
+}
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+function drawCal(){
+  const y=month.getFullYear(),m=month.getMonth(),grid=el('div',undefined,'calgrid'),head=el('div',undefined,'grid c3');
+  day=day||iso(new Date());
+  head.append(btn('◀',()=>{month=new Date(y,m-1,1);drawCal()}),el('b',month.toLocaleDateString('en-GB',{month:'long',year:'numeric'})),btn('▶',()=>{month=new Date(y,m+1,1);drawCal()}));
+  ['Mo','Tu','We','Th','Fr','Sa','Su'].forEach(d=>grid.append(el('small',d)));
+  for(let i=(new Date(y,m,1).getDay()+6)%7;i>0;i--)grid.append(el('span'));
+  for(let n=1;n<=new Date(y,m+1,0).getDate();n++){
+    const key=iso(new Date(y,m,n)),b=btn(String(n),()=>{day=key;drawCal()});
+    if(entries.some(e=>e.kind==='event'&&e.date===key))b.classList.add('has');
+    if(key===day)b.classList.add('sel');
+    grid.append(b);
+  }
+  const what=field('input','New event on '+day);
+  body('cal').replaceChildren(head,grid,el('h3',new Date(day+'T12:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),
+    ...entries.filter(e=>e.kind==='event'&&e.date===day).map(e=>btn(e.title+'  ✕',()=>{if(confirm('Delete "'+e.title+'"?')){entries=entries.filter(k=>k.id!==e.id);saveEntries();drawCal();widget()}})),
+    what,btn('ADD EVENT',()=>{const v=what.value.trim();if(!v)return;entries.push({id:newId(),kind:'event',title:v.slice(0,100),text:'',date:day,updated:Date.now()});saveEntries();drawCal();widget()}));
+}
+renderers.notes=()=>{if(!openNote)noteList()};
+renderers.cal=drawCal;
+
+// ---- calculator (its own parser, never runs typed code) ----
+function calc(src){
+  const t=src.replace(/×/g,'*').replace(/÷/g,'/').replace(/−/g,'-').match(/\d*\.?\d+(?:e[+-]?\d+)?|\S/g)||[];
+  let i=0;
+  const factor=()=>{const c=t[i++];if(c==='-')return -factor();if(c==='+')return factor();
+    let v;if(c==='('){v=sum();if(t[i++]!==')')throw 0}else{v=Number(c);if(c===undefined||Number.isNaN(v))throw 0}
+    while(t[i]==='%'){i++;v/=100}return v};
+  const product=()=>{let v=factor();while(t[i]==='*'||t[i]==='/'){const op=t[i++],n=factor();v=op==='*'?v*n:v/n}return v};
+  const sum=()=>{let v=product();while(t[i]==='+'||t[i]==='-'){const op=t[i++],n=product();v=op==='+'?v+n:v-n}return v};
+  const out=sum();if(i<t.length||!isFinite(out))throw 0;return +out.toPrecision(12);
+}
+const sumBox=$('sum'),answer=()=>{try{sumBox.value=String(calc(sumBox.value))}catch(e){$('calcnote').textContent='Check the sum';return}$('calcnote').textContent=''};
+['C','(',')','÷','7','8','9','×','4','5','6','−','1','2','3','+','0','.','%','='].forEach(k=>$('calckeys').append(btn(k,()=>{
+  if(k==='C'){sumBox.value='';$('calcnote').textContent=''}else if(k==='=')answer();else sumBox.value+=k;
+})));
+sumBox.onkeydown=e=>{if(e.key==='Enter')answer()};
+
+// ---- browser ----
+let trail=[],marks=store('marks')||[['Wikipedia','https://en.m.wikipedia.org']];
+const address=text=>{
+  const v=text.trim();if(!v)return null;
+  const looks=/^https?:\/\//i.test(v)||/^[^\s]+\.[a-z]{2,}(\/\S*)?$/i.test(v);
+  if(!looks)return 'https://duckduckgo.com/?q='+encodeURIComponent(v);
+  try{const u=new URL(v.replace(/^http:\/\//i,'https://').replace(/^(?!https:)/i,'https://'));return u.protocol==='https:'?u.href:null}catch(e){return null}
+};
+const outside=url=>window.open(url,'_blank','noopener,noreferrer');
+function go(url,back){
+  if(!url)return;
+  // never frame pages that share this app's storage
+  if(new URL(url).origin===location.origin||new URL(url).hostname.endsWith('duckduckgo.com'))return outside(url);
+  if(!back)trail.push(url);
+  $('url').value=url;$('frame').src=url;$('webnote').textContent='Blank page? The site does not allow itself inside apps. Tap OPEN OUTSIDE.';
+}
+function drawMarks(){
+  $('marks').replaceChildren(...marks.map((m,i)=>{const b=btn(m[0],()=>go(m[1]));b.oncontextmenu=e=>{e.preventDefault();if(confirm('Remove bookmark '+m[0]+'?')){marks.splice(i,1);store('marks',marks);drawMarks()}};return b}));
+}
+$('nav').onsubmit=e=>{e.preventDefault();go(address($('url').value))};
+$('webback').onclick=()=>{if(trail.length>1){trail.pop();go(trail[trail.length-1],true)}};
+$('outside').onclick=()=>{const u=address($('url').value);if(u)outside(u)};
+$('mark').onclick=()=>{const u=address($('url').value);if(!u||marks.some(m=>m[1]===u))return;marks.push([new URL(u).hostname.replace(/^www\./,''),u]);store('marks',marks);drawMarks()};
+drawMarks();
+
+// ---- drawing board ----
+const pad=$('pad'),ink=pad.getContext('2d');let strokes=[],line=null;
+function paint(){
+  ink.fillStyle='#fff';ink.fillRect(0,0,pad.width,pad.height);ink.lineCap=ink.lineJoin='round';
+  strokes.forEach(s=>{ink.strokeStyle=s.colour;ink.lineWidth=s.size;ink.beginPath();ink.moveTo(...s.pts[0]);s.pts.forEach(p=>ink.lineTo(...p));ink.stroke()});
+}
+const at=e=>{const r=pad.getBoundingClientRect();return [(e.clientX-r.left)*pad.width/r.width,(e.clientY-r.top)*pad.height/r.height]};
+pad.onpointerdown=e=>{pad.setPointerCapture(e.pointerId);const c=$('colour').value;line={colour:c,size:c==='#ffffff'?40:+$('size').value,pts:[at(e)]};strokes.push(line);paint()};
+pad.onpointermove=e=>{if(line){line.pts.push(at(e));paint()}};
+pad.onpointerup=pad.onpointercancel=()=>line=null;
+$('undo').onclick=()=>{strokes.pop();paint()};
+$('wipe').onclick=()=>{if(confirm('Clear the drawing?')){strokes=[];paint()}};
+$('savepad').onclick=()=>pad.toBlob(b=>saveFile('drawing.png',b));
+paint();
+
+// ---- join notes and events to sync, backup and import ----
+const prevImport=importData;
+importData=data=>{
+  let n=0,rest=data;
+  if(isObj(data)&&Array.isArray(data.entries)){
+    rest={...data};delete rest.entries;
+    data.entries.map(cleanEntry).filter(Boolean).forEach(x=>{
+      const have=entries.find(e=>e.id===x.id);
+      if(!have){entries.push(x);n++}else if(x.updated>have.updated){Object.assign(have,x);n++}
+    });
+    saveEntries();
+  }
+  return prevImport(rest)+(n?' Also '+n+' notes and events.':'');
+};
+
+// ---- look: themes, taskbar, home widget ----
+const THEMES={Forest:['#8ee26b','#1f3b2a','#14273a'],Ocean:['#6fd3ff','#12385a','#0f4a4a'],Sunset:['#ffa25c','#5a2338','#3a2a12'],Slate:['#cfd6df','#2a2f38','#1c2026']};
+function theme(name){const t=THEMES[name]||THEMES.Forest,s=document.documentElement.style;s.setProperty('--accent',t[0]);s.setProperty('--w1',t[1]);s.setProperty('--w2',t[2])}
+theme(store('theme'));
+const themedSettings=renderers.settings;
+renderers.settings=()=>{
+  themedSettings();
+  const p=pick('Colour theme',Object.keys(THEMES),store('theme')||'Forest');p.onchange=()=>{store('theme',p.value);theme(p.value)};
+  body('settings').prepend(el('p','Colour theme'),p);
+};
+function widget(){
+  const now=new Date(),next=entries.filter(e=>e.kind==='event'&&e.date>=iso(now)).sort((a,b)=>a.date.localeCompare(b.date))[0];
+  $('widget').replaceChildren(el('b',now.toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),
+    el('span',next?'Next: '+next.title+' ('+new Date(next.date+'T12:00').toLocaleDateString('en-GB',{day:'numeric',month:'short'})+')':'No events coming up'));
+}
+function taskbar(){
+  $('tasks').replaceChildren(...[...document.querySelectorAll('.win')].filter(w=>!w.hidden).map(w=>btn(w.querySelector('header b').textContent,()=>openApp(w.id.slice(2)))));
+}
+new MutationObserver(()=>{taskbar();widget()}).observe(document.body,{subtree:true,attributes:true,attributeFilter:['hidden']});
+widget();setInterval(widget,60000);
 </script>
 </body>
 </html>
