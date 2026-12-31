@@ -70,6 +70,31 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
  .win{max-height:calc(100vh - 20px);min-height:0}
 }
 </style>
+<style>
+:root{--accent:#8ee26b}
+body{background:radial-gradient(1200px 700px at 15% -10%,#1f3b2a 0,transparent 60%),radial-gradient(900px 600px at 100% 100%,#14273a 0,transparent 60%),#0a0d10}
+button{background:#ffffff14;box-shadow:inset 0 0 0 1px #ffffff12;border-radius:14px;transition:transform .08s,background .15s}
+button:hover:not(:disabled){background:#ffffff22}
+button:active:not(:disabled){transform:scale(.96)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+input,select,textarea{box-shadow:inset 0 0 0 1px #ffffff1c}
+#bar{color:var(--accent);padding:8px 12px;border-radius:16px;background:#ffffff0d;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px)}
+#desk button{background:none;box-shadow:none;color:#dfe6e2;font-weight:600}
+#desk i{width:60px;height:60px;margin:0 auto 8px;display:flex;align-items:center;justify-content:center;border-radius:18px;background:linear-gradient(145deg,#2f5d3d,#16281f);box-shadow:0 8px 18px #0008,inset 0 1px 0 #ffffff30}
+.win{background:#12161bf2;backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
+.win header{background:#ffffff0c;border-bottom:1px solid #ffffff14}
+main{background:linear-gradient(170deg,#2a3037,#1a1e23);border:1px solid #ffffff1a;box-shadow:0 14px 34px #0007}
+#lcd{box-shadow:inset 0 3px 10px #0005}
+#ptt{background:linear-gradient(180deg,#f0602f,#c23a14)}
+#ptt.on{background:linear-gradient(180deg,#43d67a,#1f9a50)}
+section{background:#ffffff0a;border:1px solid #ffffff12;border-radius:16px}
+@media(min-width:800px){.win{border:1px solid #ffffff22;border-radius:18px;box-shadow:0 24px 60px #000b}#desk i{width:44px;height:44px;margin-bottom:4px;border-radius:13px}}
+.stealth{background:#000}
+.stealth #bar,.stealth .win{background:#050505}
+.stealth #desk i,.stealth main,.stealth #ptt{background:#0c0c0c;box-shadow:none}
+.stealth #ptt.on{background:#0b2014}
+</style>
+<style>#remind{position:fixed;left:12px;right:12px;bottom:calc(14px + env(safe-area-inset-bottom));z-index:8000;max-width:420px;margin:auto;background:#3a3216;border-radius:16px;padding:12px}#remind button{padding:10px 16px;margin-right:8px}</style>
 </head>
 <body>
 <div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
@@ -110,6 +135,7 @@ pre{white-space:pre-wrap;overflow-wrap:anywhere;font-size:14px;user-select:text;
 <div class="win" id="w-map" hidden style="left:160px;top:60px"><header><b>🗺️ Map</b><button type="button" class="close">CLOSE</button></header><div class="body"><button type="button" id="share">SHARE MY LOCATION</button><button type="button" id="here">WAYPOINT AT MY POSITION</button><div id="mapbox">Map needs an internet connection.</div><p>Tap the map to add a waypoint.</p><div id="places"></div><button type="button" id="clearpoints">CLEAR WAYPOINTS</button></div></div>
 <div class="win" id="w-game" hidden style="left:190px;top:80px"><header><b>🎯 Game</b><button type="button" class="close">CLOSE</button></header><div class="body"><h2 id="timer">No timer</h2><div id="objectives"></div><button type="button" id="gmtoggle">BECOME GAME MASTER</button><div id="gmtools" hidden><input id="ordernew" maxlength="200" placeholder="Order to send" aria-label="Order to send"><button type="button" id="sendorder">SEND ORDER</button><input id="objnew" maxlength="80" placeholder="New objective" aria-label="New objective"><button type="button" id="addobj">ADD OBJECTIVE</button><input id="mins" type="number" inputmode="numeric" placeholder="Timer minutes" aria-label="Timer minutes"><button type="button" id="starttimer">START TIMER</button><button type="button" id="endgame">CLEAR MISSION</button></div></div></div>
 <div id="order" hidden role="alert"><p id="ordertext"></p><button type="button" id="ack">ROGER</button></div>
+<div id="remind" hidden><p>Your data has not been backed up for a week.</p><button type="button" id="backupnow">EXPORT ZIP</button><button type="button" id="later">LATER</button></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
 
 <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
@@ -452,7 +478,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -590,10 +616,15 @@ function everything(o,skip){
     .map(([k,v])=>k.replace(/_/g,' ')+': '+(typeof v==='object'?JSON.stringify(v):v)).join('\n');
 }
 function importData(data){
+  const ours=o=>['type','title','space','text','by','time'].every(k=>typeof o[k]==='string')&&Object.keys(o).length===6;
   let added=0,manuals=0,same=0;
   const haveR=new Set(reports.map(r=>r.title+'\u0000'+r.text)),haveB=new Set(books.map(k=>k.title+'\u0000'+k.text));
   const found=[];gather(data,'',found);
   found.forEach(({o,path})=>{
+    if(ours(o)){
+      if(haveR.has(o.title+'\u0000'+o.text))return void same++;
+      haveR.add(o.title+'\u0000'+o.text);if(!spaces.includes(o.space))spaces.push(o.space);reports.push({...o});added++;return;
+    }
     const titleKey=TITLE.find(k=>first(o,[k])),textKey=TEXT.find(k=>first(o,[k]));
     const title=(first(o,TITLE)||'Untitled').slice(0,200),main=first(o,TEXT);
     const more=everything(o,[titleKey,textKey].filter(Boolean));
@@ -628,6 +659,130 @@ renderers.settings=()=>{
     file.value='';
   };
   body('settings').prepend(el('h3','Import old data (.json)'),file,note);
+};
+// ---- ZIP transfer ----
+const CRC=Array.from({length:256},(_,n)=>{for(let k=0;k<8;k++)n=n&1?0xedb88320^(n>>>1):n>>>1;return n>>>0});
+const crc32=b=>{let c=0xffffffff;for(const x of b)c=CRC[(c^x)&255]^(c>>>8);return(c^0xffffffff)>>>0};
+function makeZip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const rec=(size,fields)=>{const v=new DataView(new ArrayBuffer(size));fields.forEach(([at,val,len])=>len===4?v.setUint32(at,val,true):v.setUint16(at,val,true));return new Uint8Array(v.buffer)};
+  files.forEach(([name,text])=>{
+    const n=enc.encode(name),d=enc.encode(text),c=crc32(d);
+    parts.push(rec(30,[[0,0x04034b50,4],[4,20],[6,0x800],[12,33],[14,c,4],[18,d.length,4],[22,d.length,4],[26,n.length]]),n,d);
+    dir.push(rec(46,[[0,0x02014b50,4],[4,20],[6,20],[8,0x800],[14,33],[16,c,4],[20,d.length,4],[24,d.length,4],[28,n.length],[42,off,4]]),n);
+    off+=30+n.length+d.length;
+  });
+  const size=dir.reduce((a,p)=>a+p.length,0);
+  return new Blob([...parts,...dir,rec(22,[[0,0x06054b50,4],[8,files.length],[10,files.length],[12,size,4],[16,off,4]])],{type:'application/zip'});
+}
+async function readZip(buf){
+  const v=new DataView(buf),dec=new TextDecoder();
+  let e=buf.byteLength-22;while(e>=0&&v.getUint32(e,true)!==0x06054b50)e--;
+  if(e<0)throw Error('Not a ZIP file.');
+  const count=v.getUint16(e+10,true);let p=v.getUint32(e+16,true);const files=[];let skipped=0;
+  for(let i=0;i<count;i++){
+    const flags=v.getUint16(p+8,true),method=v.getUint16(p+10,true),csize=v.getUint32(p+20,true),usize=v.getUint32(p+24,true),n=v.getUint16(p+28,true),local=v.getUint32(p+42,true);
+    const name=dec.decode(new Uint8Array(buf,p+46,n));
+    p+=46+n+v.getUint16(p+30,true)+v.getUint16(p+32,true);
+    if(name.endsWith('/')||name.startsWith('__MACOSX'))continue;
+    if(!/\.(json|txt|md)$/i.test(name)||flags&1||usize>20e6||(method!==0&&method!==8)){skipped++;continue}
+    const start=local+30+v.getUint16(local+26,true)+v.getUint16(local+28,true);
+    let data=new Blob([new Uint8Array(buf,start,csize)]);
+    if(method===8){
+      if(!window.DecompressionStream)throw Error('This browser cannot unpack ZIP files. Update it, or unzip and import the .json.');
+      data=await new Response(data.stream().pipeThrough(new DecompressionStream('deflate-raw'))).blob();
+    }
+    files.push([name,await data.text()]);
+  }
+  return {files,skipped};
+}
+async function importFile(f){
+  if(!/\.zip$/i.test(f.name))return importData(JSON.parse(await f.text()));
+  const {files,skipped}=await readZip(await f.arrayBuffer());
+  let json=files.filter(x=>/\.json$/i.test(x[0]));
+  const own=json.find(x=>/(^|\/)bacso-backup\.json$/.test(x[0]));
+  const all={reports:[],handbooks:[],spaces:[],rank:''};
+  const list=own?[own]:json;
+  if(list.length){
+    const out=list.map(x=>importData(JSON.parse(x[1])));
+    return out.join(' ')+(skipped?' '+skipped+' other files (such as PDF or CSV) were not imported.':'');
+  }
+  files.forEach(([name,text])=>all.handbooks.push({name:name.split('/').pop(),text}));
+  return importData(all)+(skipped?' '+skipped+' other files (such as PDF or CSV) were not imported.':'');
+}
+function exportZip(){
+  const safe=s=>String(s).replace(/[^a-z0-9 _-]/gi,'').trim().slice(0,40)||'untitled';
+  const files=[['bacso-backup.json',JSON.stringify({reports,books,spaces,rank})],
+    ...reports.map((r,i)=>['reports/'+(i+1)+' '+safe(r.title)+'.txt',reportText(r)]),
+    ...books.map((k,i)=>['handbooks/'+(i+1)+' '+safe(k.title)+'.txt',k.title+'\n\n'+k.text])];
+  const a=el('a');a.href=URL.createObjectURL(makeZip(files));a.download='bacso-transfer.zip';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),10000);
+}
+renderers.settings=()=>{
+  baseSettings();
+  const file=el('input'),note=el('p','');file.type='file';file.accept='.zip,.json,application/zip,application/json';file.setAttribute('aria-label','Import a ZIP or JSON file');
+  file.onchange=async()=>{
+    const f=file.files[0];if(!f)return;
+    note.textContent='Importing…';
+    try{note.textContent=await importFile(f)}catch(e){note.textContent='Could not import: '+(e instanceof SyntaxError?'a file is not valid JSON.':e.message)}
+    file.value='';
+  };
+  body('settings').prepend(el('h3','Transfer data'),btn('EXPORT ZIP',exportZip),el('p','Import a .zip or .json file:'),file,note);
+};
+// ---- keep data safe ----
+if(navigator.storage&&navigator.storage.persist)navigator.storage.persist().catch(()=>{});
+const lastBackup=()=>store('backup')||0;
+function backupDue(){return (reports.length||books.length>1)&&Date.now()-lastBackup()>7*864e5}
+const plainExport=exportZip;
+exportZip=()=>{plainExport();store('backup',Date.now());$('remind').hidden=true;if(!$('w-settings').hidden)renderers.settings()};
+const fullSettings=renderers.settings;
+renderers.settings=()=>{
+  fullSettings();
+  const status=el('p','Checking storage…');
+  body('settings').prepend(el('p',lastBackup()?'Last ZIP export: '+new Date(lastBackup()).toLocaleString('en-GB'):'No ZIP backup made yet.'),status);
+  if(navigator.storage&&navigator.storage.persisted)navigator.storage.persisted().then(p=>status.textContent=p?'Storage: protected from automatic clean-up.':'Storage: the browser has not promised to keep it. Export a ZIP regularly.').catch(()=>status.textContent='Export a ZIP regularly.');
+  else status.textContent='Export a ZIP regularly.';
+};
+$('backupnow').onclick=()=>exportZip();
+$('later').onclick=()=>$('remind').hidden=true;
+$('remind').hidden=!backupDue();
+// ---- save to a private GitHub repository ----
+const GH='https://api.github.com/repos/';
+async function ghCall(cfg,path,opts={},type='application/vnd.github+json'){
+  return fetch(GH+cfg.repo+path,{...opts,cache:'no-store',headers:{Authorization:'Bearer '+cfg.token,Accept:type}});
+}
+const b64=text=>{const b=new TextEncoder().encode(text);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+async function ghSync(save){
+  const cfg=store('gh');
+  if(!cfg||!cfg.token||!/^[\w.-]+\/[\w.-]+$/.test(cfg.repo))throw Error('Enter your repository and token, then tap SAVE DETAILS.');
+  const info=await ghCall(cfg,'');
+  if(!info.ok)throw Error(info.status===401?'The token is wrong or has expired.':'Cannot open that repository. Check its name and the token access.');
+  if(!(await info.json()).private)throw Error('That repository is PUBLIC, so anyone could read your data. Use a private one.');
+  const path='/contents/bacso-data.json',meta=await ghCall(cfg,path);
+  let sha,note='';
+  if(meta.ok){
+    sha=(await meta.json()).sha;
+    const raw=await ghCall(cfg,path,{},'application/vnd.github.raw+json');
+    if(!raw.ok)throw Error('Could not read the saved data.');
+    // merge first, so saving from one device does not wipe another's reports
+    note=importData(await raw.json());
+  }else if(meta.status!==404)throw Error('GitHub error '+meta.status);
+  else if(!save)throw Error('Nothing has been saved to GitHub yet.');
+  if(!save)return note;
+  const res=await ghCall(cfg,path,{method:'PUT',body:JSON.stringify({message:'BACSO backup',content:b64(JSON.stringify({reports,books,spaces,rank})),sha})});
+  if(!res.ok)throw Error(res.status===403||res.status===404?'The token cannot write. Give it Contents: Read and write.':'Save failed ('+res.status+'). Try again.');
+  store('backup',Date.now());$('remind').hidden=true;
+  return 'Saved to GitHub at '+new Date().toLocaleTimeString('en-GB')+'.';
+}
+const localSettings=renderers.settings;
+renderers.settings=()=>{
+  localSettings();
+  const cfg=store('gh')||{repo:'maindxmonn/bacso-data',token:''};
+  const repo=field('input','owner/private-repository',cfg.repo),token=field('input','GitHub token',cfg.token),note=el('p','');
+  token.type='password';token.autocomplete='off';repo.autocapitalize='off';repo.setAttribute('autocorrect','off');
+  const run=async save=>{note.textContent='Working…';try{note.textContent=await ghSync(save)}catch(e){note.textContent=e instanceof TypeError?'No connection to GitHub.':e.message}};
+  body('settings').prepend(el('h3','GitHub backup'),repo,token,
+    btn('SAVE DETAILS',()=>{store('gh',{repo:repo.value.trim(),token:token.value.trim()});note.textContent='Details saved on this device.'}),
+    btn('SAVE TO GITHUB',()=>run(true)),btn('LOAD FROM GITHUB',()=>run(false)),note);
 };
 </script>
 </body>
