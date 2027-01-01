@@ -196,11 +196,22 @@ h3{margin:14px 2px 8px;font-size:15px;color:var(--accent)}
 input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
 #editor:focus{outline:none;box-shadow:0 0 0 2px var(--accent),0 10px 30px #0008}
 </style>
+<style>
+#bar{gap:6px;white-space:nowrap}#bar span:first-of-type{font-size:10px;overflow:hidden;text-overflow:ellipsis;min-width:0}
+#spot{position:fixed;inset:0;z-index:8800;background:#0b0d08e6;padding:calc(var(--top) + 12px) 14px 20px;overflow:auto}
+#spot>div{max-width:560px;margin:auto;display:flex;flex-wrap:wrap;gap:8px}
+#spotin{flex:1;width:auto;font-size:18px}#spotclose{padding:0 14px}
+#spotout{width:100%}#spotout button{display:flex;gap:12px;width:100%;text-align:left;padding:12px;margin-bottom:6px}#spotout small{width:70px;flex:none;opacity:.65}
+#dial{width:140px;height:140px;margin:0 auto;border-radius:50%;border:3px solid var(--accent);display:flex;align-items:center;justify-content:center}
+#needle{font-size:30px;color:#d9685b;display:flex;flex-direction:column;align-items:center;transition:transform .15s}#needle span{font-size:16px;color:#fff}
+#heading{text-align:center;font-size:20px}.big{font:700 44px ui-monospace,Menlo,monospace;text-align:center}
+#w-camera .linkbtn{margin-bottom:8px}
+</style>
 </head>
 <body>
-<div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="syncstate"></span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
+<div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="syncstate"></span><span id="clock"></span><button type="button" id="searchbtn" aria-label="Search">🔍</button><button type="button" id="lockbtn">LOCK</button></div>
 <div id="widget"></div>
-<nav id="desk"><button type="button" data-app="radio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M9 8V3M10 11h4"/><circle cx="12" cy="16.5" r="2"/></svg></i>Radio</button><button type="button" data-app="messages"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i>Messages</button><button type="button" data-app="map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></i>Map</button><button type="button" data-app="game"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></i>Game</button><button type="button" data-app="files"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3zM3 7V5h6l2 2"/></svg></i>Files</button><button type="button" data-app="docs"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i>Docs</button><button type="button" data-app="pdf"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M9 17c3-2 4-6 3-7s-1 4 4 5"/></svg></i>PDF</button><button type="button" data-app="browser"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></i>Browser</button><button type="button" data-app="notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12h5"/></svg></i>Notes</button><button type="button" data-app="cal"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i>Calendar</button><button type="button" data-app="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i>Calculator</button><button type="button" data-app="draw"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></i>Draw</button><button type="button" data-app="reports"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5"/></svg></i>Reports</button><button type="button" data-app="books"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11"/></svg></i>Handbooks</button><button type="button" data-app="templates"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></i>Templates</button><button type="button" data-app="spaces"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></i>Workspaces</button><button type="button" data-app="settings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i>Settings</button><button type="button" data-app="log"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></i>Changelog</button></nav>
+<nav id="desk"><button type="button" data-app="radio"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="7" y="8" width="10" height="13" rx="2"/><path d="M9 8V3M10 11h4"/><circle cx="12" cy="16.5" r="2"/></svg></i>Radio</button><button type="button" data-app="messages"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 5h16v11H9l-5 4z"/></svg></i>Messages</button><button type="button" data-app="map"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6l6-2 6 2 6-2v14l-6 2-6-2-6 2zM9 4v14M15 6v14"/></svg></i>Map</button><button type="button" data-app="game"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4"/></svg></i>Game</button><button type="button" data-app="files"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M3 7h7l2 2h9v10H3zM3 7V5h6l2 2"/></svg></i>Files</button><button type="button" data-app="docs"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4M9 12h6M9 16h6"/></svg></i>Docs</button><button type="button" data-app="pdf"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3h8l4 4v14H6zM14 3v4h4"/><path d="M9 17c3-2 4-6 3-7s-1 4 4 5"/></svg></i>PDF</button><button type="button" data-app="browser"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c3 3 3 15 0 18M12 3c-3 3-3 15 0 18"/></svg></i>Browser</button><button type="button" data-app="notes"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h14v11l-5 5H5zM14 20v-5h5M8 9h8M8 12h5"/></svg></i>Notes</button><button type="button" data-app="cal"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg></i>Calendar</button><button type="button" data-app="calc"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="18" rx="2"/><path d="M9 7h6M9 12h.01M12 12h.01M15 12h.01M9 16h.01M12 16h.01M15 16h.01"/></svg></i>Calculator</button><button type="button" data-app="draw"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20l1-4L16 5l3 3L8 19zM14 7l3 3"/></svg></i>Draw</button><button type="button" data-app="vault"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3M12 15v2"/></svg></i>Vault</button><button type="button" data-app="tools"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/></svg></i>Tools</button><button type="button" data-app="camera"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h4l2-3h4l2 3h4v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></i>Camera</button><button type="button" data-app="reports"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 4h6v3H9zM9 5H5v16h14V5h-4M8 12h8M8 16h5"/></svg></i>Reports</button><button type="button" data-app="books"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 4h13v16H7a2 2 0 0 1-2-2zM5 18a2 2 0 0 1 2-2h11"/></svg></i>Handbooks</button><button type="button" data-app="templates"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg></i>Templates</button><button type="button" data-app="spaces"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 6h6l2 2h10v11H3z"/></svg></i>Workspaces</button><button type="button" data-app="settings"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></i>Settings</button><button type="button" data-app="log"><i><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/></svg></i>Changelog</button></nav>
 <div class="win" id="w-radio" hidden style="left:130px;top:50px"><header><b>Radio</b><button type="button" class="close">CLOSE</button></header><div class="body"><main>
 <div id="lcd" class="off">
   <div class="line"><span id="mode">OFF</span><span id="signal"></span></div>
@@ -248,6 +259,14 @@ input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-
 <div id="tasks"></div>
 <div class="win" id="w-files" hidden style="left:200px;top:60px"><header><b>File Explorer</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
 <div class="win" id="w-viewer" hidden style="left:220px;top:60px"><header><b>Viewer</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-vault" hidden style="left:230px;top:60px"><header><b>Vault</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-tools" hidden style="left:250px;top:70px"><header><b>Field tools</b><button type="button" class="close">CLOSE</button></header><div class="body"><h3>Compass</h3><div id="dial"><div id="needle">▲<span>N</span></div></div><p id="heading">Tap START and hold the phone flat</p><button type="button" id="compassgo">START COMPASS</button>
+<h3>My position</h3><pre id="position">Not checked yet</pre><button type="button" id="locate">FIND MY POSITION</button>
+<h3>Stopwatch</h3><div class="big" id="sw">00:00</div><div class="grid c3"><button type="button" id="swgo">START</button><button type="button" id="swreset">RESET</button></div>
+<h3>Countdown</h3><div class="big" id="cd">00:00</div><input id="cdmin" type="number" inputmode="decimal" placeholder="Minutes" aria-label="Countdown minutes"><button type="button" id="cdgo">START COUNTDOWN</button>
+<h3>Phonetic and Morse</h3><input id="code" maxlength="80" placeholder="Type a word" aria-label="Word to spell"><p id="natoout"></p><p id="morseout"></p><button type="button" id="playmorse">PLAY MORSE</button></div></div>
+<div class="win" id="w-camera" hidden style="left:270px;top:80px"><header><b>Camera</b><button type="button" class="close">CLOSE</button></header><div class="body"><label class="linkbtn" for="shoot">TAKE A PHOTO OR VIDEO</label><input id="shoot" type="file" accept="image/*,video/*" capture="environment" hidden><button type="button" id="record">RECORD VOICE</button><div id="camlist"></div></div></div>
+<div id="spot" hidden role="dialog" aria-label="Search"><div><input id="spotin" placeholder="Search everything" aria-label="Search everything" autocomplete="off"><button type="button" id="spotclose">CLOSE</button><div id="spotout"></div></div></div>
 <div id="toast" role="status" hidden></div>
 <div id="printarea"></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
@@ -592,7 +611,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs,entries}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','4.1 Tap any file to open it, viewer, unzip, polish\n4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','5.0 Search, encrypted vault, field tools, camera and recorder\n4.1 Tap any file to open it, viewer, unzip, polish\n4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -1568,6 +1587,135 @@ showPdf=async f=>{
   await basicPdf(f);
   if(!pdf){const a=el('a','Open with this device’s PDF viewer');a.href=URL.createObjectURL(f);a.target='_blank';a.rel='noopener';a.className='linkbtn';$('pdfpage').replaceChildren(a)}
 };
+// ---- universal search ----
+async function findAll(q){
+  q=q.toLowerCase();const hits=[],has=(...t)=>t.join(' ').toLowerCase().includes(q),plain=h=>new DOMParser().parseFromString(h,'text/html').body.textContent;
+  document.querySelectorAll('#desk [data-app]').forEach(b=>{if(has(b.textContent))hits.push(['App',b.textContent,()=>openApp(b.dataset.app)])});
+  docs.forEach(d=>{if(has(d.title,plain(d.html)))hits.push(['Document',d.title,()=>{openApp('docs');editDoc(d)}])});
+  reports.forEach(r=>{if(has(r.title,r.text,r.type))hits.push(['Report',r.title,()=>{openApp('reports');reportView(r)}])});
+  books.forEach(k=>{if(has(k.title,k.text))hits.push(['Handbook',k.title,()=>{openApp('books');bookView(k)}])});
+  entries.forEach(e=>{if(has(e.title,e.text))hits.push(e.kind==='note'?['Note',e.title||e.text.slice(0,30),()=>{openApp('notes');editNote(e)}]:['Event',e.title+' · '+e.date,()=>{day=e.date;month=new Date(e.date+'T12:00');openApp('cal')}])});
+  try{(await allFiles()).forEach(f=>{if(has(f.name))hits.push(['File',f.name,()=>openStored(f)])})}catch(e){}
+  return hits.slice(0,40);
+}
+let asked=0;
+$('spotin').oninput=async()=>{
+  const q=$('spotin').value.trim(),mine=++asked,hits=q?await findAll(q):[];
+  if(mine!==asked)return;
+  $('spotout').replaceChildren(...hits.map(([kind,name,open])=>{const b=btn('',()=>{$('spot').hidden=true;open()});b.append(el('small',kind),el('span',name));return b}));
+  if(q&&!hits.length)$('spotout').append(el('p','Nothing found.'));
+};
+const search=()=>{if(!$('lockscreen').hidden)return;$('spot').hidden=false;$('spotin').value='';$('spotout').replaceChildren();$('spotin').focus()};
+$('searchbtn').onclick=search;$('spotclose').onclick=()=>$('spot').hidden=true;
+addEventListener('keydown',e=>{if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){e.preventDefault();search()}if(e.key==='Escape')$('spot').hidden=true});
+
+// ---- encrypted vault ----
+let secrets=null,vkey=null,salt=null,idle;
+const to64=b=>{let s='';new Uint8Array(b).forEach(x=>s+=String.fromCharCode(x));return btoa(s)},from64=t=>Uint8Array.from(atob(t),c=>c.charCodeAt(0));
+async function makeKey(pass,s){
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(pass),'PBKDF2',false,['deriveKey']);
+  return crypto.subtle.deriveKey({name:'PBKDF2',salt:s,iterations:310000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['encrypt','decrypt']);
+}
+let writing=Promise.resolve();
+function sealVault(){
+  const key=vkey,s=salt,text=JSON.stringify(secrets);
+  writing=writing.then(async()=>{const iv=crypto.getRandomValues(new Uint8Array(12)),data=await crypto.subtle.encrypt({name:'AES-GCM',iv},key,new TextEncoder().encode(text));store('vault',{salt:to64(s),iv:to64(iv),data:to64(data)})});
+  return writing;
+}
+function lockVault(){secrets=vkey=salt=null;clearTimeout(idle);drawVault()}
+function stayOpen(){clearTimeout(idle);idle=setTimeout(lockVault,300000)}
+function drawVault(){
+  const box=body('vault'),saved=store('vault');
+  if(!window.crypto||!crypto.subtle)return box.replaceChildren(el('p','Encryption is not available here. Open the site over https.'));
+  if(!secrets){
+    const p=field('input','Passphrase (8 or more characters)'),again=field('input','Type it again'),note=el('p','');p.type=again.type='password';
+    const open=async()=>{
+      note.textContent='Working…';
+      try{
+        if(saved){salt=from64(saved.salt);vkey=await makeKey(p.value,salt);secrets=JSON.parse(new TextDecoder().decode(await crypto.subtle.decrypt({name:'AES-GCM',iv:from64(saved.iv)},vkey,from64(saved.data))))}
+        else{if(p.value.length<8)return note.textContent='Use at least 8 characters.';if(p.value!==again.value)return note.textContent='They do not match.';salt=crypto.getRandomValues(new Uint8Array(16));vkey=await makeKey(p.value,salt);secrets=[];await sealVault()}
+        stayOpen();drawVault();
+      }catch(e){secrets=vkey=null;note.textContent='Wrong passphrase.'}
+    };
+    p.onkeydown=again.onkeydown=e=>{if(e.key==='Enter')open()};
+    return box.replaceChildren(el('h3',saved?'Vault locked':'Create your vault'),p,...(saved?[]:[again]),btn(saved?'UNLOCK':'CREATE',open),el('p','Notes here are encrypted on this device. If you forget the passphrase they cannot be recovered.'),note);
+  }
+  const edit=item=>{
+    const t=field('input','Title',item.title),x=field('textarea','Secret note',item.text);
+    t.oninput=x.oninput=()=>{item.title=t.value;item.text=x.value;if(!secrets.includes(item))secrets.push(item);sealVault();stayOpen()};
+    box.replaceChildren(btn('BACK',drawVault),t,x,btn('DELETE',()=>{if(confirm('Delete this secret note?')){secrets=secrets.filter(k=>k!==item);sealVault();drawVault()}}));
+  };
+  box.replaceChildren(btn('LOCK VAULT',lockVault),btn('+ NEW SECRET NOTE',()=>edit({title:'',text:''})),...secrets.map(s=>btn(s.title||'Untitled',()=>edit(s))));
+}
+renderers.vault=drawVault;
+$('w-vault').querySelector('.close').addEventListener('click',lockVault);
+$('w-vault').querySelector('.min').addEventListener('click',lockVault);
+$('lockbtn').addEventListener('click',lockVault);
+addEventListener('visibilitychange',()=>{if(document.hidden&&secrets)lockVault()});
+
+// ---- field tools ----
+const NATO='Alfa Bravo Charlie Delta Echo Foxtrot Golf Hotel India Juliett Kilo Lima Mike November Oscar Papa Quebec Romeo Sierra Tango Uniform Victor Whiskey X-ray Yankee Zulu'.split(' ');
+const MORSE='.- -... -.-. -.. . ..-. --. .... .. .--- -.- .-.. -- -. --- .--. --.- .-. ... - ..- ...- .-- -..- -.-- --..'.split(' ');
+const DIGITS='----- .---- ..--- ...-- ....- ..... -.... --... ---.. ----.'.split(' ');
+const spell=t=>[...t.toUpperCase()].map(c=>NATO[c.charCodeAt(0)-65]||(c===' '?'/':c)).join(' ');
+const morse=t=>[...t.toUpperCase()].map(c=>MORSE[c.charCodeAt(0)-65]||DIGITS['0123456789'.indexOf(c)]||(c===' '?'/':'')).filter(Boolean).join(' ');
+$('code').oninput=()=>{$('natoout').textContent=spell($('code').value);$('morseout').textContent=morse($('code').value)};
+$('playmorse').onclick=()=>{
+  ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume();
+  let at=0;const unit=.09;
+  for(const c of morse($('code').value).slice(0,400)){if(c==='.'||c==='-'){const len=c==='.'?unit:unit*3;sound(650,len,at);at+=len+unit}else at+=c==='/'?unit*4:unit*2}
+};
+let began=0,banked=0,ends=0,rang=true;
+const clockText=ms=>{const s=Math.floor(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
+$('swgo').onclick=()=>{if(began){banked+=Date.now()-began;began=0}else began=Date.now();$('swgo').textContent=began?'STOP':'START'};
+$('swreset').onclick=()=>{began=banked=0;$('swgo').textContent='START'};
+$('cdgo').onclick=()=>{const m=Number($('cdmin').value);if(m>0&&m<=600){ends=Date.now()+m*60000;rang=false;ac=ac||new (window.AudioContext||window.webkitAudioContext)();ac.resume()}};
+setInterval(()=>{
+  $('sw').textContent=clockText(banked+(began?Date.now()-began:0));
+  $('cd').textContent=ends?clockText(Math.max(0,ends-Date.now()+999)):'00:00';
+  if(ends&&!rang&&Date.now()>=ends){rang=true;callTone();toast('Countdown finished')}
+},250);
+let heading=null;
+const onTurn=e=>{
+  const h=typeof e.webkitCompassHeading==='number'?e.webkitCompassHeading:e.absolute&&e.alpha!==null?360-e.alpha:null;
+  if(h===null)return;heading=Math.round(h)%360;
+  $('needle').style.transform='rotate('+(-heading)+'deg)';
+  $('heading').textContent=String(heading).padStart(3,'0')+'° '+['N','NE','E','SE','S','SW','W','NW'][Math.round(heading/45)%8];
+};
+$('compassgo').onclick=async()=>{
+  try{if(window.DeviceOrientationEvent&&DeviceOrientationEvent.requestPermission&&await DeviceOrientationEvent.requestPermission()!=='granted')return $('heading').textContent='Permission refused'}catch(e){}
+  addEventListener('deviceorientationabsolute',onTurn);addEventListener('deviceorientation',onTurn);
+  setTimeout(()=>{if(heading===null)$('heading').textContent='No compass on this device'},1500);
+};
+const dms=(v,pos,neg)=>{const a=Math.abs(v),d=Math.floor(a),m=Math.floor((a-d)*60);return d+'° '+m+"' "+((a-d-m/60)*3600).toFixed(1)+'" '+(v<0?neg:pos)};
+$('locate').onclick=()=>{
+  $('position').textContent='Finding you…';
+  navigator.geolocation.getCurrentPosition(p=>{const c=p.coords;$('position').textContent=c.latitude.toFixed(5)+', '+c.longitude.toFixed(5)+'\n'+dms(c.latitude,'N','S')+'  '+dms(c.longitude,'E','W')+'\nAccurate to about '+Math.round(c.accuracy)+' m'},()=>$('position').textContent='Could not get your location.',{enableHighAccuracy:true,timeout:20000});
+};
+
+// ---- camera and voice recorder, saved to Files ----
+const stamp=()=>{const d=new Date();return iso(d)+' '+d.toTimeString().slice(0,8).replace(/:/g,'-')};
+async function keepIn(folder,file){
+  if(!await addFile(file,folder))return toast('Could not save. Storage may be full.');
+  if(!folders.includes(folder)){folders.push(folder);store('folders',folders)}
+  toast('Saved to Files, '+folder);camList();
+}
+$('shoot').onchange=async()=>{const f=$('shoot').files[0];if(f)await keepIn('Camera',new File([f],stamp()+' '+f.name,{type:f.type}));$('shoot').value=''};
+let rec=null;
+$('record').onclick=async()=>{
+  if(rec)return rec.stop();
+  try{
+    const stream=await navigator.mediaDevices.getUserMedia({audio:true}),parts=[];rec=new MediaRecorder(stream);
+    rec.ondataavailable=e=>parts.push(e.data);
+    rec.onstop=async()=>{stream.getTracks().forEach(t=>t.stop());const type=rec.mimeType;rec=null;$('record').textContent='RECORD VOICE';await keepIn('Recordings',new File(parts,stamp()+(type.includes('mp4')?'.m4a':'.webm'),{type}))};
+    rec.start();$('record').textContent='STOP RECORDING';
+  }catch(e){rec=null;toast('Allow microphone access to record.')}
+};
+async function camList(){
+  if($('w-camera').hidden)return;
+  try{const f=(await allFiles()).filter(r=>['Camera','Recordings'].includes(r.folder));$('camlist').replaceChildren(...f.slice(0,20).map(r=>fileRow(r,camList)))}catch(e){}
+}
+renderers.camera=camList;
 </script>
 </body>
 </html>
