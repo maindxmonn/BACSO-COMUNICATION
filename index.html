@@ -180,6 +180,22 @@ button{background:#c9cf8a1c;border-radius:10px}
  #printarea{display:block}#printarea img{max-width:100%}#printarea td,#printarea th{border:1px solid #777;padding:4px 8px}
 }
 </style>
+<style>
+.filerow{padding:4px;gap:0}.filemain{display:flex;gap:4px}
+button.fileopen{flex:1;min-width:0;display:flex;gap:12px;align-items:center;text-align:left;background:none;box-shadow:none;padding:10px}
+.fileopen i{font-size:28px;font-style:normal}.fileopen span{display:flex;flex-direction:column;min-width:0;overflow-wrap:anywhere}
+.fileopen small{opacity:.65;font-size:12px}
+button.more{width:44px;background:none;box-shadow:none;font-size:22px}
+.filerow .tools{margin:4px 6px 4px}
+.media{display:block;width:100%;max-height:65vh;object-fit:contain;border-radius:12px;margin-bottom:10px}
+.linkbtn{display:block;text-align:center;padding:14px;border-radius:12px;background:var(--accent);color:#14170e;font-weight:700;text-decoration:none}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--dock) + 10px);z-index:8500;background:#e9e4b0;color:#1c1f12;padding:10px 16px;border-radius:14px;max-width:90vw}
+.body{scroll-behavior:smooth}
+.body button{min-height:42px}.ribbon button,.tools button{min-height:36px}.calgrid button{min-height:36px}
+h3{margin:14px 2px 8px;font-size:15px;color:var(--accent)}
+input:focus,textarea:focus,select:focus{outline:2px solid var(--accent);outline-offset:0}
+#editor:focus{outline:none;box-shadow:0 0 0 2px var(--accent),0 10px 30px #0008}
+</style>
 </head>
 <body>
 <div id="bar"><b>BACSO OS</b><span>EXERCISE / UNOFFICIAL</span><span id="syncstate"></span><span id="clock"></span><button type="button" id="lockbtn">LOCK</button></div>
@@ -231,6 +247,8 @@ button{background:#c9cf8a1c;border-radius:10px}
 <div class="win" id="w-draw" hidden style="left:320px;top:60px"><header><b>Drawing board</b><button type="button" class="close">CLOSE</button></header><div class="body"><div class="grid c3"><select id="colour" aria-label="Pen colour"><option value="#111111">Black</option><option value="#d92d20">Red</option><option value="#1d6fe0">Blue</option><option value="#1f9a50">Green</option><option value="#ffffff">Eraser</option></select><select id="size" aria-label="Pen size"><option value="4">Thin</option><option value="10" selected>Medium</option><option value="22">Thick</option></select><button type="button" id="undo">UNDO</button></div><canvas id="pad" width="900" height="1100"></canvas><button type="button" id="savepad">SAVE PICTURE</button><button type="button" id="wipe">CLEAR</button></div></div>
 <div id="tasks"></div>
 <div class="win" id="w-files" hidden style="left:200px;top:60px"><header><b>File Explorer</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div class="win" id="w-viewer" hidden style="left:220px;top:60px"><header><b>Viewer</b><button type="button" class="close">CLOSE</button></header><div class="body"></div></div>
+<div id="toast" role="status" hidden></div>
 <div id="printarea"></div>
 <div id="lockscreen" hidden><form id="unlock"><h2>BACSO OS</h2><input id="pin" type="password" inputmode="numeric" aria-label="PIN" placeholder="PIN"><button>UNLOCK</button></form></div>
 
@@ -574,7 +592,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs,entries}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','4.1 Tap any file to open it, viewer, unzip, polish\n4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -1081,7 +1099,7 @@ function editDoc(d){
   const remember=()=>{const s=getSelection();if(s.rangeCount&&ed.contains(s.anchorNode))range=s.getRangeAt(0).cloneRange()};
   ed.onkeyup=ed.onpointerup=remember;
   document.onselectionchange=remember;
-  const run=(cmd,arg)=>{ed.focus();if(range){const s=getSelection();s.removeAllRanges();s.addRange(range)}document.execCommand('styleWithCSS',false,true);document.execCommand(cmd,false,arg);keep()};
+  const run=(cmd,arg)=>{ed.focus();if(range){const s=getSelection();s.removeAllRanges();s.addRange(range)}document.execCommand('styleWithCSS',false,true);document.execCommand(cmd,false,arg);remember();keep()};
   const tool=(label,fn,name)=>{const b=btn(label,fn);b.onpointerdown=e=>e.preventDefault();b.title=name||label;b.setAttribute('aria-label',b.title);bar.append(b);return b};
   const menu=(label,options,cmd)=>{const s=el('select');s.setAttribute('aria-label',label);[[label,''],...options].forEach(([t,v])=>{const o=el('option',t);o.value=v;s.append(o)});s.onchange=()=>{if(s.value)run(cmd,s.value);s.value=''};bar.append(s)};
   const colour=(label,cmd,start)=>{const w=el('label',label,'swatch'),i=el('input');i.type='color';i.value=start;i.setAttribute('aria-label',label+' colour');i.onchange=()=>run(cmd,i.value);w.append(i);bar.append(w)};
@@ -1471,7 +1489,7 @@ taskbar=()=>{
   const item=(label,icon,fn,cls)=>{const b=btn('',fn);b.className=cls||'';b.title=label;b.setAttribute('aria-label',label);b.innerHTML=icon;return b};
   $('tasks').replaceChildren(item('Home','<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M4 11l8-7 8 7v9h-5v-6H9v6H4z"/></svg>',()=>{wins.forEach(w=>{if(!w.hidden)minimise(w)});taskbar()},'home'),
     ...ids.map(id=>{
-      const w=$('w-'+id),desk=document.querySelector('#desk [data-app="'+id+'"]');
+      const w=$('w-'+id),desk=document.querySelector('#desk [data-app="'+id+'"]')||{textContent:'Viewer',querySelector:()=>({innerHTML:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s4-6 10-6 10 6 10 6-4 6-10 6-10-6-10-6z"/><circle cx="12" cy="12" r="3"/></svg>'})};
       return item(desk.textContent,desk.querySelector('i').innerHTML,()=>{if(!w.hidden&&shown()===w)minimise(w);else openApp(id);taskbar()},!w.hidden||w.dataset.min?'running':'');
     }));
 };
@@ -1481,6 +1499,74 @@ renderers.settings=()=>{
   erase();
   const b=[...body('settings').querySelectorAll('button')].find(x=>x.textContent==='ERASE ALL DATA');
   b.onclick=()=>{if(confirm('Erase all reports, documents, saved files and settings on this device?')){try{localStorage.clear()}catch(e){}indexedDB.deleteDatabase('bacso-files').onsuccess=()=>location.reload();setTimeout(()=>location.reload(),1500)}};
+};
+// ---- one tap opens any file ----
+const kindOf=n=>{const x=n.split('.').pop().toLowerCase();return x==='pdf'?'pdf':['docx','md'].includes(x)?'doc':['png','jpg','jpeg','gif','webp','heic','bmp'].includes(x)?'image':['mp4','mov','m4v','webm'].includes(x)?'video':['mp3','m4a','wav','aac','ogg'].includes(x)?'audio':['txt','csv','json','log','xml','html','htm','js','py','css'].includes(x)?'text':x==='zip'?'zip':'other'};
+const ICON={pdf:'📕',doc:'📄',image:'🖼️',video:'🎬',audio:'🎵',text:'📃',zip:'🗜️',other:'📦'};
+const MIME={png:'image/png',jpg:'image/jpeg',jpeg:'image/jpeg',gif:'image/gif',webp:'image/webp',heic:'image/heic',bmp:'image/bmp',mp4:'video/mp4',mov:'video/quicktime',m4v:'video/mp4',webm:'video/webm',mp3:'audio/mpeg',m4a:'audio/mp4',wav:'audio/wav',aac:'audio/aac',ogg:'audio/ogg',pdf:'application/pdf'};
+const typed=r=>new File([r.data],r.name,{type:MIME[r.name.split('.').pop().toLowerCase()]||'application/octet-stream'});
+let viewUrl=null;
+async function shareFile(r){
+  const f=typed(r);
+  try{if(navigator.canShare&&navigator.canShare({files:[f]}))return await navigator.share({files:[f]})}catch(e){return}
+  saveFile(r.name,f);
+}
+async function editFile(r){
+  openApp('docs');
+  try{
+    const have=docs.find(d=>d.id===r.docId);
+    if(have)return editDoc(have);
+    const d=await openDocFile(typed(r));r.docId=d.id;await tx('readwrite',s=>s.put(r));editDoc(d);
+  }catch(e){toast(e.message)}
+}
+async function openStored(r){
+  const kind=kindOf(r.name);
+  if(kind==='pdf'){openApp('pdf');return showPdf(typed(r))}
+  if(kind==='doc')return editFile(r);
+  openApp('viewer');
+  const box=body('viewer'),file=typed(r),show=[el('h3',r.name)];
+  if(viewUrl)URL.revokeObjectURL(viewUrl);viewUrl=URL.createObjectURL(file);
+  if(['image','video','audio'].includes(kind)){
+    const m=el(kind==='image'?'img':kind);m.className='media';m.src=viewUrl;if(kind!=='image'){m.controls=true;m.setAttribute('playsinline','')}
+    m.onerror=()=>m.replaceWith(el('p','This device cannot show that format. Use SHARE to open it in another app.'));show.push(m);
+  }else if(kind==='text'){
+    const t=await file.slice(0,200000).text();show.push(el('pre',t));
+    if(/\.txt$/i.test(r.name))show.push(btn('EDIT IN DOCS',()=>editFile(r)));
+  }else if(kind==='zip'){
+    try{
+      const {files}=await readZip(r.data,/./,true);
+      show.push(el('p',files.length+' files inside'),btn('UNZIP INTO A FOLDER',async()=>{
+        const base=((r.folder?r.folder+'/':'')+r.name.replace(/\.zip$/i,'')).slice(0,120);let n=0;
+        for(const [path,blob] of files){
+          const parts=path.split('/').filter(x=>x&&x!=='.'&&x!=='..'),name=parts.pop();if(!name)continue;
+          const folder=[base,...parts].join('/');if(!folders.includes(folder))folders.push(folder);
+          if(await addFile(new File([blob],name),folder))n++;
+        }
+        store('folders',folders);here=base;openApp('files');toast('Unzipped '+n+' files');
+      }),...files.slice(0,200).map(([n])=>el('p',n)));
+    }catch(e){show.push(el('p',e.message))}
+  }else show.push(el('p','BACSO OS cannot show this type. Use SHARE to open it in another app.'));
+  show.push(btn('SHARE OR SAVE',()=>shareFile(r)));
+  box.replaceChildren(...show);
+}
+function toast(msg){const t=$('toast');t.textContent=msg;t.hidden=false;clearTimeout(toast.t);toast.t=setTimeout(()=>t.hidden=true,3500)}
+fileRow=(r,redraw)=>{
+  const row=el('div',undefined,'filerow'),main=el('div',undefined,'filemain'),open=btn('',()=>openStored(r)),acts=el('div',undefined,'tools');
+  open.className='fileopen';
+  const text=el('span');text.append(el('b',r.name),el('small',sizeText(r.size)+' · '+new Date(r.added).toLocaleDateString('en-GB')));
+  open.append(el('i',ICON[kindOf(r.name)]),text);
+  acts.hidden=true;
+  const more=btn('⋯',()=>acts.hidden=!acts.hidden);more.className='more';more.setAttribute('aria-label','More for '+r.name);
+  acts.append(btn('SHARE OR SAVE',()=>shareFile(r)),
+    btn('RENAME',async()=>{const n=(prompt('New name',r.name)||'').trim();if(n){r.name=n.slice(0,150);await tx('readwrite',s=>s.put(r));redraw()}}),
+    btn('DELETE',async()=>{if(confirm('Delete '+r.name+' from this device?')){await tx('readwrite',s=>s.delete(r.id));redraw()}}));
+  main.append(open,more);row.append(main,acts);return row;
+};
+// if the built-in reader fails, offer the device's own viewer
+const basicPdf=showPdf;
+showPdf=async f=>{
+  await basicPdf(f);
+  if(!pdf){const a=el('a','Open with this device’s PDF viewer');a.href=URL.createObjectURL(f);a.target='_blank';a.rel='noopener';a.className='linkbtn';$('pdfpage').replaceChildren(a)}
 };
 </script>
 </body>
