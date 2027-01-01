@@ -611,7 +611,7 @@ const renderers={
       btn('BACK UP ALL DATA',()=>download('bacso-backup.json',JSON.stringify({reports,books,spaces,rank,docs,entries}))),
       btn('ERASE ALL DATA',()=>{if(confirm('Erase all reports, handbooks and settings on this device?')){try{localStorage.clear()}catch(e){}location.reload()}}));
   },
-  log(){body('log').replaceChildren(el('pre','5.0 Search, encrypted vault, field tools, camera and recorder\n4.1 Tap any file to open it, viewer, unzip, polish\n4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
+  log(){body('log').replaceChildren(el('pre','5.1 Files and PDFs sync too\n5.0 Search, encrypted vault, field tools, camera and recorder\n4.1 Tap any file to open it, viewer, unzip, polish\n4.0 Military Mac look, dock, window buttons, Files app, saved PDFs, fuller word editor\n3.0 New look, browser, notes, calendar, calculator, drawing board\n2.7 Automatic sync between devices\n2.6 Docs editor and PDF reader\n2.5 Private GitHub backup\n2.4 Backup reminders and protected storage\n2.3 Modern look, ZIP transfer\n2.2 Import old JSON data\n2.1 Map, quick messages, game master\n2.0 BACSO OS: desktop, reports, handbooks, templates, workspaces, rank, lock\n1.2 Silent mode\n1.1 Callsigns, messages, replay\n1.0 Frequency radio'))}
 };
 function announce(){broadcast({t:'name',name:((rank?rank+' ':'')+callsign).trim()});}
 
@@ -1385,7 +1385,7 @@ widget();setInterval(widget,60000);
 let dbp;
 const db=()=>dbp||(dbp=new Promise((ok,no)=>{const r=indexedDB.open('bacso-files',1);r.onupgradeneeded=()=>r.result.createObjectStore('files',{keyPath:'id'});r.onsuccess=()=>ok(r.result);r.onerror=()=>{dbp=null;no(r.error)}}));
 const tx=async(mode,fn)=>{const d=await db();return new Promise((ok,no)=>{const t=d.transaction('files',mode),r=fn(t.objectStore('files'));t.oncomplete=()=>ok(r&&r.result);t.onerror=t.onabort=()=>no(t.error)})};
-const allFiles=async()=>(await tx('readonly',s=>s.getAll())).sort((a,b)=>b.added-a.added);
+const allFiles=async()=>(await tx('readonly',s=>s.getAll())).filter(f=>f.id!=='_sync').sort((a,b)=>b.added-a.added);
 async function addFile(f,folder){
   try{
     if(f.size>100e6)return null;
@@ -1716,6 +1716,98 @@ async function camList(){
   try{const f=(await allFiles()).filter(r=>['Camera','Recordings'].includes(r.folder));$('camlist').replaceChildren(...f.slice(0,20).map(r=>fileRow(r,camList)))}catch(e){}
 }
 renderers.camera=camList;
+// ---- sync saved files to the private repository ----
+const MAXFILE=10e6,MANIFEST='/contents/bacso-files.json';
+let filing=false;
+const sig=f=>JSON.stringify([f.name,f.folder||'']);
+const bytes64=buf=>{const b=new Uint8Array(buf);let s='';for(let i=0;i<b.length;i+=32768)s+=String.fromCharCode(...b.subarray(i,i+32768));return btoa(s)};
+const filesOn=()=>{const c=store('gh');return !!(c&&c.token&&store('filesync')!==false)};
+// the record of the last sync lives beside the files, so both are cleared together
+const getBase=async()=>(await tx('readonly',s=>s.get('_sync')))||{id:'_sync',repo:'',meta:{}};
+async function syncFiles(){
+  const cfg=store('gh');
+  if(!cfg||!cfg.token)throw Error('Save your GitHub details first.');
+  if(filing)return 'Files are already syncing.';
+  filing=true;
+  try{
+    const info=await ghCall(cfg,'');
+    if(!info.ok||!(await info.json()).private)throw Error('Files only sync to a private repository that your token can open.');
+    let remote={files:{},gone:{}},sha,old='';
+    const head=await ghCall(cfg,MANIFEST);
+    if(head.ok){
+      sha=(await head.json()).sha;
+      const raw=await ghCall(cfg,MANIFEST,{},'application/vnd.github.raw+json');
+      if(!raw.ok)throw Error('Could not read the file list.');
+      remote=await raw.json();old=JSON.stringify(remote);
+    }else if(head.status!==404)throw Error('GitHub error '+head.status);
+    const saved=await getBase(),base=saved.repo===cfg.repo?saved.meta:{};
+    const local=new Map((await allFiles()).map(f=>[f.id,f])),gone={...remote.gone},files={},next={};
+    const safeId=id=>/^[a-z0-9]{6,40}$/.test(id);
+    Object.keys(base).forEach(id=>{if(!local.has(id))gone[id]=1});
+    let up=0,down=0,big=0,failed=0;
+    for(const id of Object.keys(gone).filter(safeId)){
+      if(local.has(id)){await tx('readwrite',s=>s.delete(id));local.delete(id)}
+      if(remote.files[id]){
+        const h=await ghCall(cfg,'/contents/files/'+id);
+        if(h.ok)await ghCall(cfg,'/contents/files/'+id,{method:'DELETE',body:JSON.stringify({message:'Delete file',sha:(await h.json()).sha})});
+      }
+    }
+    for(const [id,m] of Object.entries(remote.files||{})){
+      if(gone[id]||!safeId(id))continue;
+      const meta={name:clean(m.name,150),folder:clean(m.folder,200),size:+m.size||0,added:+m.added||Date.now()};
+      let f=local.get(id);
+      if(!f){
+        const r=await ghCall(cfg,'/contents/files/'+id,{},'application/vnd.github.raw+json');
+        if(!r.ok){failed++;files[id]=meta;continue}
+        f={id,...meta,data:await r.arrayBuffer()};await tx('readwrite',s=>s.put(f));down++;
+      }else if(base[id]===sig(f)&&sig(meta)!==sig(f)){
+        // unchanged here, renamed or moved elsewhere
+        f={...f,name:meta.name,folder:meta.folder};await tx('readwrite',s=>s.put(f));
+      }
+      files[id]={name:f.name,folder:f.folder||'',size:f.size,added:f.added};next[id]=sig(f);
+    }
+    for(const [id,f] of local){
+      if(files[id]||!safeId(id))continue;
+      if(f.size>MAXFILE){big++;continue}
+      const r=await ghCall(cfg,'/contents/files/'+id,{method:'PUT',body:JSON.stringify({message:'Add file',content:bytes64(f.data)})});
+      // 422 means an earlier, interrupted sync already uploaded it
+      if(!r.ok&&r.status!==422){failed++;continue}
+      files[id]={name:f.name,folder:f.folder||'',size:f.size,added:f.added};next[id]=sig(f);up++;
+    }
+    const out={files,gone};
+    if(JSON.stringify(out)!==old){
+      const r=await ghCall(cfg,MANIFEST,{method:'PUT',body:JSON.stringify({message:'Update file list',content:b64(JSON.stringify(out)),sha})});
+      if(!r.ok)throw Error('Could not save the file list. It will try again.');
+    }
+    await tx('readwrite',s=>s.put({id:'_sync',repo:cfg.repo,meta:next}));
+    Object.values(files).forEach(f=>{if(f.folder&&!folders.includes(f.folder))folders.push(f.folder)});store('folders',folders);
+    if((down||Object.keys(gone).length)&&!$('w-files').hidden&&!/INPUT|SELECT/.test(document.activeElement.tagName))drawFiles();
+    return 'Files synced: '+up+' sent, '+down+' received.'+(big?' '+big+' over 10 MB stay on this device.':'')+(failed?' '+failed+' failed and will be retried.':'');
+  }finally{filing=false}
+}
+async function autoFiles(){
+  if(!filesOn()||document.hidden||filing)return;
+  try{await syncFiles()}catch(e){$('syncstate').textContent='FILES NOT SYNCED'}
+}
+// run soon after something changes
+async function filesChanged(){
+  if(!filesOn()||filing||document.hidden)return;
+  const saved=await getBase(),now=(await allFiles()).filter(f=>f.size<=MAXFILE);
+  if(now.some(f=>saved.meta[f.id]!==sig(f))||Object.keys(saved.meta).some(id=>!now.find(f=>f.id===id)))autoFiles();
+}
+const dataSettings=renderers.settings;
+renderers.settings=()=>{
+  dataSettings();
+  const note=el('p',''),t=btn('',()=>{store('filesync',store('filesync')===false);label();autoFiles()}),label=()=>t.textContent=store('filesync')===false?'FILE SYNC: OFF':'FILE SYNC: ON';
+  label();
+  const now=btn('SYNC FILES NOW',async()=>{note.textContent='Working…';try{note.textContent=await syncFiles()}catch(e){note.textContent=e instanceof TypeError?'No connection to GitHub.':e.message}});
+  body('settings').prepend(el('h3','File sync'),t,now,note);
+};
+setInterval(filesChanged,20000);
+setInterval(autoFiles,180000);
+addEventListener('visibilitychange',()=>{if(!document.hidden)autoFiles()});
+addEventListener('online',autoFiles);
+setTimeout(autoFiles,1500);
 </script>
 </body>
 </html>
